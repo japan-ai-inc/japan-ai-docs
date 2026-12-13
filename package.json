@@ -1,16 +1,21 @@
 {
   "name": "japan-ai-docs",
   "private": true,
-  "workspaces": ["site"],
+  "workspaces": [
+    "site"
+  ],
   "scripts": {
     "dev": "npm -w site run dev",
     "build": "npm -w site run build",
     "typecheck": "npm -w site run typecheck",
     "generate:openapi": "node scripts/generate-openapi.mjs --fetch",
     "generate:openapi:offline": "node scripts/generate-openapi.mjs",
+    "generate:sdk-cli": "node scripts/generate-sdk-cli.mjs",
+    "generate:reference": "npm run generate:openapi && npm run generate:sdk-cli",
     "check:docs": "node scripts/check-docs.mjs"
   },
   "devDependencies": {
+    "@japan-ai-inc/studio-sdk": "^0.12.0",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",

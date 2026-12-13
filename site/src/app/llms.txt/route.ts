@@ -12,6 +12,7 @@ export async function GET() {
     '> Official user manual, developer guides, and Public API / SDK / CLI reference for JAPAN AI Studio.',
     '',
     `- Full corpus: ${SITE_URL}/llms-full.txt`,
+    `- Docs MCP endpoint (Streamable HTTP JSON-RPC 2.0): ${SITE_URL}/api/mcp`,
     `- Public OpenAPI JSON: https://api.japan-ai.co.jp/api/swagger.json`,
     '',
   ];

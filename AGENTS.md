@@ -7,7 +7,7 @@ These rules apply equally to human contributors and AI agents.
 
 - `content/ja/` — Japanese documentation (default locale, served at `/...`)
 - `content/en/` — English documentation (served at `/en/...`)
-- `content/*/reference/` — **Auto-generated** OpenAPI pages from `https://api.japan-ai.co.jp/api/swagger.json`. Do not edit manually; run `npm run generate:openapi` instead.
+- `content/*/reference/` — **Auto-generated** reference pages from `https://api.japan-ai.co.jp/api/swagger.json` and `@japan-ai-inc/studio-sdk` (OpenAPI, SDK, CLI). Do not edit manually; run `npm run generate:reference` instead.
 - `site/` — Fumadocs Next.js application
 - `scripts/` — OpenAPI reference generation and doc integrity checks
 
@@ -26,4 +26,4 @@ These rules apply equally to human contributors and AI agents.
 
 - Directory owners (PdM / EM per area) are defined in `.github/CODEOWNERS`.
 - **CS / non-engineering requests**: Submit a request via Studio or Slack with the ticket link and desired change → an agent opens a draft PR → review via the Vercel preview URL → the area owner approves and merges.
-- **Agent consumption**: Every page is served as Markdown at `<url>.md` (and via `Accept: text/markdown`), with site-wide indexes at `/llms.txt` and `/llms-full.txt`.
+- **Agent consumption**: Every page is served as Markdown at `<url>.md` (and via `Accept: text/markdown`), with site-wide indexes at `/llms.txt` and `/llms-full.txt`, and a Streamable HTTP MCP server at `https://docs.japan-ai.co.jp/api/mcp` (`list_docs`, `search_docs`, `get_doc`, `list_api_endpoints`).

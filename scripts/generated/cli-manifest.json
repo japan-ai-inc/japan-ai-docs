@@ -1,0 +1,1733 @@
+{
+  "packageName": "@japan-ai-inc/studio-sdk",
+  "version": "0.12.0",
+  "bin": "jai-studio",
+  "globalOptions": [
+    {
+      "flags": "--version",
+      "description": "Print CLI version",
+      "required": false
+    },
+    {
+      "flags": "--profile <name>",
+      "description": "Use a specific profile",
+      "required": false
+    },
+    {
+      "flags": "--env <env>",
+      "description": "Environment: staging, production, or a custom URL",
+      "required": false
+    },
+    {
+      "flags": "--key <key>",
+      "description": "Override API key (project API key, pak_...)",
+      "required": false
+    },
+    {
+      "flags": "--pretty",
+      "description": "Pretty-print JSON output",
+      "required": false
+    },
+    {
+      "flags": "--debug",
+      "description": "Show full server error responses",
+      "required": false
+    }
+  ],
+  "groups": [
+    {
+      "name": "agents",
+      "aliases": [],
+      "fullCommand": "jai-studio agents",
+      "description": "Manage agents",
+      "args": [],
+      "options": [],
+      "subcommands": [
+        {
+          "name": "list",
+          "aliases": [],
+          "fullCommand": "jai-studio agents list",
+          "description": "List agents",
+          "args": [],
+          "options": [
+            {
+              "flags": "--cursor <cursor>",
+              "description": "Pagination cursor",
+              "required": false
+            },
+            {
+              "flags": "--limit <n>",
+              "description": "Max items per page",
+              "required": false
+            },
+            {
+              "flags": "--search <query>",
+              "description": "Search agents by name",
+              "required": false
+            },
+            {
+              "flags": "--type <type>",
+              "description": "conversation_flow lists only conversation-flow agents, each with its bound flows; with a Project API key disabled ones too",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "get",
+          "aliases": [],
+          "fullCommand": "jai-studio agents get",
+          "description": "Get an agent by ID",
+          "args": [
+            {
+              "name": "agentId",
+              "required": true,
+              "variadic": false,
+              "description": "Agent ID",
+              "usage": "<agentId>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "create",
+          "aliases": [],
+          "fullCommand": "jai-studio agents create",
+          "description": "Create a project agent from a definition (key scope agent:write). Not idempotent: find the agent by name with `agents list --search` first",
+          "args": [],
+          "options": [
+            {
+              "flags": "--file <path>",
+              "description": "Definition JSON file: name and model required, and prompt unless flowId is given; description, openingStatement, modelMode, datasets, tools, maxOutputTokens, reasoningEffort, temperature, promptButtons optional. flowId creates the agent already bound to that conversation flow",
+              "required": true
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "definition",
+          "aliases": [],
+          "fullCommand": "jai-studio agents definition",
+          "description": "Print an agent's definition, the input `agents update --file` takes (key scope agent:write)",
+          "args": [
+            {
+              "name": "agentId",
+              "required": true,
+              "variadic": false,
+              "description": "Agent ID",
+              "usage": "<agentId>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "update",
+          "aliases": [],
+          "fullCommand": "jai-studio agents update",
+          "description": "Update an agent from a partial definition: an absent field is unchanged, an array replaces the list, null clears the field (key scope agent:write)",
+          "args": [
+            {
+              "name": "agentId",
+              "required": true,
+              "variadic": false,
+              "description": "Agent ID",
+              "usage": "<agentId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--file <path>",
+              "description": "Definition JSON file, e.g. the output of `agents definition` after editing; promptButtons, icon ({ data: base64 image }) and enabled are also accepted",
+              "required": true
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "delete",
+          "aliases": [],
+          "fullCommand": "jai-studio agents delete",
+          "description": "Delete an agent the project owns (key scope agent:write). Its conversations are kept and a conversation flow bound to it is not deleted",
+          "args": [
+            {
+              "name": "agentId",
+              "required": true,
+              "variadic": false,
+              "description": "Agent ID",
+              "usage": "<agentId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--force",
+              "description": "Delete a conversation-flow agent that answers through a published (active) flow",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "bind-flow",
+          "aliases": [],
+          "fullCommand": "jai-studio agents bind-flow",
+          "description": "Bind a conversation flow to a slot of an agent (key scope agent:write). A flow is bound to at most one agent",
+          "args": [
+            {
+              "name": "agentId",
+              "required": true,
+              "variadic": false,
+              "description": "Agent ID",
+              "usage": "<agentId>"
+            },
+            {
+              "name": "flowId",
+              "required": true,
+              "variadic": false,
+              "description": "Flow ID",
+              "usage": "<flowId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--slot <slot>",
+              "description": "normal (default) or degraded",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "unbind-flow",
+          "aliases": [],
+          "fullCommand": "jai-studio agents unbind-flow",
+          "description": "Empty a slot of an agent (key scope agent:write). The normal slot of an enabled agent cannot be emptied: disable the agent first",
+          "args": [
+            {
+              "name": "agentId",
+              "required": true,
+              "variadic": false,
+              "description": "Agent ID",
+              "usage": "<agentId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--slot <slot>",
+              "description": "normal (default) or degraded",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "invoke",
+          "aliases": [],
+          "fullCommand": "jai-studio agents invoke",
+          "description": "Invoke an agent and wait for response",
+          "args": [
+            {
+              "name": "agentId",
+              "required": true,
+              "variadic": false,
+              "description": "Agent ID",
+              "usage": "<agentId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--prompt <text>",
+              "description": "Prompt message",
+              "required": true
+            },
+            {
+              "flags": "--session-id <id>",
+              "description": "Session/room ID for conversation continuity",
+              "required": false
+            },
+            {
+              "flags": "--model <model>",
+              "description": "Model override",
+              "required": false
+            },
+            {
+              "flags": "--temperature <temp>",
+              "description": "Temperature override",
+              "required": false
+            },
+            {
+              "flags": "--system-prompt <text>",
+              "description": "System prompt override",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "rooms",
+          "aliases": [],
+          "fullCommand": "jai-studio agents rooms",
+          "description": "Create a new room for an agent",
+          "args": [
+            {
+              "name": "agentId",
+              "required": true,
+              "variadic": false,
+              "description": "Agent ID",
+              "usage": "<agentId>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "messages",
+          "aliases": [],
+          "fullCommand": "jai-studio agents messages",
+          "description": "Get messages from a room",
+          "args": [
+            {
+              "name": "roomId",
+              "required": true,
+              "variadic": false,
+              "description": "Room ID",
+              "usage": "<roomId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--cursor <cursor>",
+              "description": "Pagination cursor",
+              "required": false
+            },
+            {
+              "flags": "--limit <n>",
+              "description": "Max items per page",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "canvas",
+          "aliases": [],
+          "fullCommand": "jai-studio agents canvas",
+          "description": "Read the canvas documents of a room",
+          "args": [],
+          "options": [],
+          "subcommands": [
+            {
+              "name": "list",
+              "aliases": [],
+              "fullCommand": "jai-studio agents canvas list",
+              "description": "List the canvas documents of a room (metadata only)",
+              "args": [
+                {
+                  "name": "roomId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Room ID",
+                  "usage": "<roomId>"
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--cursor <cursor>",
+                  "description": "Pagination cursor",
+                  "required": false
+                },
+                {
+                  "flags": "--limit <n>",
+                  "description": "Max items per page",
+                  "required": false
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "get",
+              "aliases": [],
+              "fullCommand": "jai-studio agents canvas get",
+              "description": "Get a canvas document of a room with its content",
+              "args": [
+                {
+                  "name": "roomId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Room ID",
+                  "usage": "<roomId>"
+                },
+                {
+                  "name": "canvasArtifactId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Canvas artifact ID",
+                  "usage": "<canvasArtifactId>"
+                }
+              ],
+              "options": [],
+              "subcommands": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "config",
+      "aliases": [],
+      "fullCommand": "jai-studio config",
+      "description": "Manage CLI profiles",
+      "args": [],
+      "options": [],
+      "subcommands": [
+        {
+          "name": "set",
+          "aliases": [],
+          "fullCommand": "jai-studio config set",
+          "description": "Create or update a profile\n\nExamples:\n  jai-studio config set my-project                          # interactive prompt\n  echo $KEY | jai-studio config set my-project --key-stdin  # piped\n  JAI_STUDIO_API_KEY=pak_... jai-studio config set my-project  # env var",
+          "args": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false,
+              "description": "Profile name (e.g. my-project)",
+              "usage": "<name>"
+            },
+            {
+              "name": "apiKey",
+              "required": false,
+              "variadic": false,
+              "description": "Project API key (pak_...) — prefer stdin or env var",
+              "usage": "[apiKey]"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--key-stdin",
+              "description": "Read API key from stdin (for CI/automation)",
+              "required": false
+            },
+            {
+              "flags": "-e, --env <env>",
+              "description": "Environment: staging, production, or a custom URL (default: production)",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "use",
+          "aliases": [],
+          "fullCommand": "jai-studio config use",
+          "description": "Switch active profile",
+          "args": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false,
+              "description": "Profile name to activate",
+              "usage": "<name>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "list",
+          "aliases": [],
+          "fullCommand": "jai-studio config list",
+          "description": "List all profiles",
+          "args": [],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "show",
+          "aliases": [],
+          "fullCommand": "jai-studio config show",
+          "description": "Show profile details",
+          "args": [
+            {
+              "name": "name",
+              "required": false,
+              "variadic": false,
+              "description": "Profile name (defaults to active profile)",
+              "usage": "[name]"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "delete",
+          "aliases": [],
+          "fullCommand": "jai-studio config delete",
+          "description": "Delete a profile",
+          "args": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false,
+              "description": "Profile name to delete",
+              "usage": "<name>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        }
+      ]
+    },
+    {
+      "name": "conversation-flows",
+      "aliases": [],
+      "fullCommand": "jai-studio conversation-flows",
+      "description": "Manage the project's conversation flows, the scripts its conversation-flow agents answer through (needs a project API key)",
+      "args": [],
+      "options": [],
+      "subcommands": [
+        {
+          "name": "list",
+          "aliases": [],
+          "fullCommand": "jai-studio conversation-flows list",
+          "description": "List conversation flows, newest first (key scope agent:read). Page by passing nextOffset as --offset until it is null",
+          "args": [],
+          "options": [
+            {
+              "flags": "--limit <n>",
+              "description": "Max items per page, 1-500 (default 100)",
+              "required": false
+            },
+            {
+              "flags": "--offset <n>",
+              "description": "Items to skip",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "get",
+          "aliases": [],
+          "fullCommand": "jai-studio conversation-flows get",
+          "description": "Get a flow with its compiled graph (key scope agent:read). Its spec is at graph.spec, and version is the baseRevision of the next update",
+          "args": [
+            {
+              "name": "flowId",
+              "required": true,
+              "variadic": false,
+              "description": "Flow ID",
+              "usage": "<flowId>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "create",
+          "aliases": [],
+          "fullCommand": "jai-studio conversation-flows create",
+          "description": "Compile a spec and save it as a new flow (key scope agent:execute). Creates no agent. Not idempotent: find the flow by title with `conversation-flows list` first",
+          "args": [],
+          "options": [
+            {
+              "flags": "--file <path>",
+              "description": "Flow JSON file: title, compile_mode (normal | degraded) and spec required; description, status (draft | active | archived), state_labels optional",
+              "required": true
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "update",
+          "aliases": [],
+          "fullCommand": "jai-studio conversation-flows update",
+          "description": "Save the fields in the file (key scope agent:execute); spec recompiles the flow, and compile_mode needs spec beside it. Send the version that was read as baseRevision to refuse a flow saved since",
+          "args": [
+            {
+              "name": "flowId",
+              "required": true,
+              "variadic": false,
+              "description": "Flow ID",
+              "usage": "<flowId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--file <path>",
+              "description": "Patch JSON file: any of title, description, compile_mode, spec, status, state_labels, baseRevision",
+              "required": true
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "delete",
+          "aliases": [],
+          "fullCommand": "jai-studio conversation-flows delete",
+          "description": "Delete a flow and the conversation-flow agent that answers through it (key scope agent:execute); prints the agents deleted and unbound",
+          "args": [
+            {
+              "name": "flowId",
+              "required": true,
+              "variadic": false,
+              "description": "Flow ID",
+              "usage": "<flowId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--force",
+              "description": "Delete a published (active) flow, which live visitors may be in",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "compile",
+          "aliases": [],
+          "fullCommand": "jai-studio conversation-flows compile",
+          "description": "Check and compile a spec without saving anything (key scope agent:read)",
+          "args": [],
+          "options": [
+            {
+              "flags": "--file <path>",
+              "description": "Compile JSON file: compile_mode (normal | degraded) and spec required; title optional",
+              "required": true
+            }
+          ],
+          "subcommands": []
+        }
+      ]
+    },
+    {
+      "name": "members",
+      "aliases": [],
+      "fullCommand": "jai-studio members",
+      "description": "List project members",
+      "args": [],
+      "options": [],
+      "subcommands": [
+        {
+          "name": "list",
+          "aliases": [],
+          "fullCommand": "jai-studio members list",
+          "description": "List members of the current project (needs the member:read scope)",
+          "args": [],
+          "options": [
+            {
+              "flags": "--search <query>",
+              "description": "Filter by name or email",
+              "required": false
+            },
+            {
+              "flags": "--cursor <cursor>",
+              "description": "Pagination cursor",
+              "required": false
+            },
+            {
+              "flags": "--limit <n>",
+              "description": "Max items per page",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        }
+      ]
+    },
+    {
+      "name": "objects",
+      "aliases": [],
+      "fullCommand": "jai-studio objects",
+      "description": "Manage custom objects",
+      "args": [],
+      "options": [],
+      "subcommands": [
+        {
+          "name": "list",
+          "aliases": [],
+          "fullCommand": "jai-studio objects list",
+          "description": "List objects",
+          "args": [],
+          "options": [
+            {
+              "flags": "--cursor <cursor>",
+              "description": "Pagination cursor",
+              "required": false
+            },
+            {
+              "flags": "--limit <n>",
+              "description": "Max items per page",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "get",
+          "aliases": [],
+          "fullCommand": "jai-studio objects get",
+          "description": "Get an object by ID",
+          "args": [
+            {
+              "name": "objectId",
+              "required": true,
+              "variadic": false,
+              "description": "Object ID",
+              "usage": "<objectId>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "create",
+          "aliases": [],
+          "fullCommand": "jai-studio objects create",
+          "description": "Create a new object",
+          "args": [],
+          "options": [
+            {
+              "flags": "--name <name>",
+              "description": "Object name",
+              "required": true
+            },
+            {
+              "flags": "--display-name <name>",
+              "description": "Display name",
+              "required": false
+            },
+            {
+              "flags": "--description <desc>",
+              "description": "Description",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "update",
+          "aliases": [],
+          "fullCommand": "jai-studio objects update",
+          "description": "Update an object",
+          "args": [
+            {
+              "name": "objectId",
+              "required": true,
+              "variadic": false,
+              "description": "Object ID",
+              "usage": "<objectId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--name <name>",
+              "description": "Object name",
+              "required": false
+            },
+            {
+              "flags": "--display-name <name>",
+              "description": "Display name",
+              "required": false
+            },
+            {
+              "flags": "--description <desc>",
+              "description": "Description",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "delete",
+          "aliases": [],
+          "fullCommand": "jai-studio objects delete",
+          "description": "Delete an object",
+          "args": [
+            {
+              "name": "objectId",
+              "required": true,
+              "variadic": false,
+              "description": "Object ID",
+              "usage": "<objectId>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "fields",
+          "aliases": [],
+          "fullCommand": "jai-studio objects fields",
+          "description": "Manage object fields",
+          "args": [],
+          "options": [],
+          "subcommands": [
+            {
+              "name": "list",
+              "aliases": [],
+              "fullCommand": "jai-studio objects fields list",
+              "description": "List fields of an object",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                }
+              ],
+              "options": [],
+              "subcommands": []
+            },
+            {
+              "name": "create",
+              "aliases": [],
+              "fullCommand": "jai-studio objects fields create",
+              "description": "Create a field on an object",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--data <json>",
+                  "description": "Field definition as JSON string",
+                  "required": true
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "update",
+              "aliases": [],
+              "fullCommand": "jai-studio objects fields update",
+              "description": "Update a field on an object",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                },
+                {
+                  "name": "fieldId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Field ID",
+                  "usage": "<fieldId>"
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--data <json>",
+                  "description": "Partial field update data as JSON string",
+                  "required": true
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "delete",
+              "aliases": [],
+              "fullCommand": "jai-studio objects fields delete",
+              "description": "Delete a field from an object",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                },
+                {
+                  "name": "fieldId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Field ID",
+                  "usage": "<fieldId>"
+                }
+              ],
+              "options": [],
+              "subcommands": []
+            }
+          ]
+        },
+        {
+          "name": "records",
+          "aliases": [],
+          "fullCommand": "jai-studio objects records",
+          "description": "Manage object records",
+          "args": [],
+          "options": [],
+          "subcommands": [
+            {
+              "name": "list",
+              "aliases": [],
+              "fullCommand": "jai-studio objects records list",
+              "description": "List records of an object",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--cursor <cursor>",
+                  "description": "Pagination cursor",
+                  "required": false
+                },
+                {
+                  "flags": "--limit <n>",
+                  "description": "Max items per page",
+                  "required": false
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "get",
+              "aliases": [],
+              "fullCommand": "jai-studio objects records get",
+              "description": "Get a record by ID",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                },
+                {
+                  "name": "recordId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Record ID",
+                  "usage": "<recordId>"
+                }
+              ],
+              "options": [],
+              "subcommands": []
+            },
+            {
+              "name": "create",
+              "aliases": [],
+              "fullCommand": "jai-studio objects records create",
+              "description": "Create a new record",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--data <json>",
+                  "description": "Record data as JSON string",
+                  "required": true
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "update",
+              "aliases": [],
+              "fullCommand": "jai-studio objects records update",
+              "description": "Replace a record's data",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                },
+                {
+                  "name": "recordId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Record ID",
+                  "usage": "<recordId>"
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--data <json>",
+                  "description": "Complete replacement record data as JSON string",
+                  "required": true
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "delete",
+              "aliases": [],
+              "fullCommand": "jai-studio objects records delete",
+              "description": "Delete a record",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                },
+                {
+                  "name": "recordId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Record ID",
+                  "usage": "<recordId>"
+                }
+              ],
+              "options": [],
+              "subcommands": []
+            },
+            {
+              "name": "search",
+              "aliases": [],
+              "fullCommand": "jai-studio objects records search",
+              "description": "Search records with filters and sorting",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--filter <filter>",
+                  "description": "Filter in format 'field:operator:value' (repeatable)",
+                  "required": false
+                },
+                {
+                  "flags": "--sort <sort>",
+                  "description": "Sort in format 'field:direction' (repeatable)",
+                  "required": false
+                },
+                {
+                  "flags": "--cursor <cursor>",
+                  "description": "Pagination cursor",
+                  "required": false
+                },
+                {
+                  "flags": "--limit <n>",
+                  "description": "Max items per page",
+                  "required": false
+                }
+              ],
+              "subcommands": []
+            }
+          ]
+        },
+        {
+          "name": "rules",
+          "aliases": [],
+          "fullCommand": "jai-studio objects rules",
+          "description": "Manage record access rules, the model of Studio's Access rules screen (key scope object:policy; the key's creator must hold the object's policy permission)",
+          "args": [],
+          "options": [],
+          "subcommands": [
+            {
+              "name": "list",
+              "aliases": [],
+              "fullCommand": "jai-studio objects rules list",
+              "description": "List an object's rules in priority order, with the project's roles for principals",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                }
+              ],
+              "options": [],
+              "subcommands": []
+            },
+            {
+              "name": "create",
+              "aliases": [],
+              "fullCommand": "jai-studio objects rules create",
+              "description": "Create a rule; omit priority to append after the existing rules",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--file <path>",
+                  "description": "Rule JSON file: name, status (hidden|read|edit), conditions, principals, optional conditionLogic and priority",
+                  "required": true
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "delete",
+              "aliases": [],
+              "fullCommand": "jai-studio objects rules delete",
+              "description": "Delete a rule by the ruleGroupId `rules list` prints",
+              "args": [
+                {
+                  "name": "objectId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Object ID",
+                  "usage": "<objectId>"
+                },
+                {
+                  "name": "ruleGroupId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Rule group ID",
+                  "usage": "<ruleGroupId>"
+                }
+              ],
+              "options": [],
+              "subcommands": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pages",
+      "aliases": [],
+      "fullCommand": "jai-studio pages",
+      "description": "Manage Studio pages",
+      "args": [],
+      "options": [],
+      "subcommands": [
+        {
+          "name": "deploy",
+          "aliases": [],
+          "fullCommand": "jai-studio pages deploy",
+          "description": "Deploy a ZIP file or directory as a Studio page",
+          "args": [
+            {
+              "name": "zip-or-dir",
+              "required": true,
+              "variadic": false,
+              "description": "ZIP file or directory to deploy",
+              "usage": "<zip-or-dir>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--staged",
+              "description": "Always use a signed upload URL (for older servers)",
+              "required": false
+            },
+            {
+              "flags": "--name <name>",
+              "description": "Display name for new page deploys",
+              "required": false
+            },
+            {
+              "flags": "--page-id <pageId>",
+              "description": "Existing page ID for version deploys",
+              "required": false
+            },
+            {
+              "flags": "--timeout-ms <milliseconds>",
+              "description": "Timeout for upload and deploy requests",
+              "required": false
+            },
+            {
+              "flags": "--save-page-metadata <path>",
+              "description": "Write page metadata when deploying a ZIP file",
+              "required": false
+            },
+            {
+              "flags": "--json",
+              "description": "Print JSON output",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        }
+      ]
+    },
+    {
+      "name": "scheduled-tasks",
+      "aliases": [],
+      "fullCommand": "jai-studio scheduled-tasks",
+      "description": "Schedule the project's workflows; every task runs as the key's creator",
+      "args": [],
+      "options": [],
+      "subcommands": [
+        {
+          "name": "list",
+          "aliases": [],
+          "fullCommand": "jai-studio scheduled-tasks list",
+          "description": "List scheduled workflow tasks, newest first (key scope task:read). Page with --cursor until nextCursor is null",
+          "args": [],
+          "options": [
+            {
+              "flags": "--search <query>",
+              "description": "Filter by name",
+              "required": false
+            },
+            {
+              "flags": "--cursor <cursor>",
+              "description": "Pagination cursor",
+              "required": false
+            },
+            {
+              "flags": "--limit <n>",
+              "description": "Max items per page",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "create",
+          "aliases": [],
+          "fullCommand": "jai-studio scheduled-tasks create",
+          "description": "Schedule a project workflow (key scopes task:write and workflow:execute). Not idempotent: find the task by name with `scheduled-tasks list --search` first, and after a 5xx list again before retrying",
+          "args": [],
+          "options": [
+            {
+              "flags": "--file <path>",
+              "description": "Task JSON file: name, workflowId and triggerTime required; description, inputs, schedule {repeatPattern | cronSchedule, scheduleTimezone}, endDate, disabled, notificationTypes, email, isDisplayOutput optional",
+              "required": true
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "update",
+          "aliases": [],
+          "fullCommand": "jai-studio scheduled-tasks update",
+          "description": "Change the fields in the file (key scopes task:write and workflow:execute); inputs merge per key",
+          "args": [
+            {
+              "name": "taskId",
+              "required": true,
+              "variadic": false,
+              "description": "Scheduled task ID",
+              "usage": "<taskId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--file <path>",
+              "description": "Patch JSON file",
+              "required": true
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "delete",
+          "aliases": [],
+          "fullCommand": "jai-studio scheduled-tasks delete",
+          "description": "Delete a scheduled task and cancel its pending runs (key scope task:delete)",
+          "args": [
+            {
+              "name": "taskId",
+              "required": true,
+              "variadic": false,
+              "description": "Scheduled task ID",
+              "usage": "<taskId>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        }
+      ]
+    },
+    {
+      "name": "skill",
+      "aliases": [],
+      "fullCommand": "jai-studio skill",
+      "description": "Manage the bundled coding-agent skill",
+      "args": [],
+      "options": [],
+      "subcommands": [
+        {
+          "name": "install",
+          "aliases": [],
+          "fullCommand": "jai-studio skill install",
+          "description": "Install the bundled Japan AI Studio skill",
+          "args": [],
+          "options": [
+            {
+              "flags": "--agent <agent>",
+              "description": "Target coding agent: codex, claude-code, or all",
+              "required": false
+            },
+            {
+              "flags": "--scope <scope>",
+              "description": "Install scope: project or user",
+              "required": false
+            },
+            {
+              "flags": "--force",
+              "description": "Replace an existing different skill",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        }
+      ]
+    },
+    {
+      "name": "storage",
+      "aliases": [],
+      "fullCommand": "jai-studio storage",
+      "description": "Manage storage files",
+      "args": [],
+      "options": [],
+      "subcommands": [
+        {
+          "name": "list",
+          "aliases": [],
+          "fullCommand": "jai-studio storage list",
+          "description": "List files",
+          "args": [],
+          "options": [
+            {
+              "flags": "--path <path>",
+              "description": "Filter by path",
+              "required": false
+            },
+            {
+              "flags": "--recursive",
+              "description": "List recursively",
+              "required": false
+            },
+            {
+              "flags": "--cursor <cursor>",
+              "description": "Pagination cursor",
+              "required": false
+            },
+            {
+              "flags": "--limit <n>",
+              "description": "Max items per page",
+              "required": false
+            },
+            {
+              "flags": "--order-by <field>",
+              "description": "Order by: name, size, createdAt, updatedAt",
+              "required": false
+            },
+            {
+              "flags": "--order-direction <dir>",
+              "description": "Order direction: asc, desc",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "metadata",
+          "aliases": [],
+          "fullCommand": "jai-studio storage metadata",
+          "description": "Get file metadata",
+          "args": [
+            {
+              "name": "fileId",
+              "required": true,
+              "variadic": false,
+              "description": "File ID",
+              "usage": "<fileId>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "download-url",
+          "aliases": [],
+          "fullCommand": "jai-studio storage download-url",
+          "description": "Get a signed download URL for a file",
+          "args": [
+            {
+              "name": "fileId",
+              "required": true,
+              "variadic": false,
+              "description": "File ID",
+              "usage": "<fileId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--expires-in-minutes <n>",
+              "description": "URL expiration time in minutes",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "delete",
+          "aliases": [],
+          "fullCommand": "jai-studio storage delete",
+          "description": "Delete a file",
+          "args": [
+            {
+              "name": "fileId",
+              "required": true,
+              "variadic": false,
+              "description": "File ID",
+              "usage": "<fileId>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "folders",
+          "aliases": [],
+          "fullCommand": "jai-studio storage folders",
+          "description": "Manage storage folders",
+          "args": [],
+          "options": [],
+          "subcommands": [
+            {
+              "name": "list",
+              "aliases": [],
+              "fullCommand": "jai-studio storage folders list",
+              "description": "List folder contents",
+              "args": [
+                {
+                  "name": "folderId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Folder ID",
+                  "usage": "<folderId>"
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--recursive",
+                  "description": "List recursively",
+                  "required": false
+                },
+                {
+                  "flags": "--cursor <cursor>",
+                  "description": "Pagination cursor",
+                  "required": false
+                },
+                {
+                  "flags": "--limit <n>",
+                  "description": "Max items per page",
+                  "required": false
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "create",
+              "aliases": [],
+              "fullCommand": "jai-studio storage folders create",
+              "description": "Create a folder",
+              "args": [],
+              "options": [
+                {
+                  "flags": "--name <name>",
+                  "description": "Folder name",
+                  "required": true
+                },
+                {
+                  "flags": "--path <path>",
+                  "description": "Parent path",
+                  "required": false
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "delete",
+              "aliases": [],
+              "fullCommand": "jai-studio storage folders delete",
+              "description": "Delete a folder",
+              "args": [
+                {
+                  "name": "folderId",
+                  "required": true,
+                  "variadic": false,
+                  "description": "Folder ID",
+                  "usage": "<folderId>"
+                }
+              ],
+              "options": [],
+              "subcommands": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "workflows",
+      "aliases": [],
+      "fullCommand": "jai-studio workflows",
+      "description": "Manage workflows",
+      "args": [],
+      "options": [],
+      "subcommands": [
+        {
+          "name": "list",
+          "aliases": [],
+          "fullCommand": "jai-studio workflows list",
+          "description": "List workflows",
+          "args": [],
+          "options": [
+            {
+              "flags": "--cursor <cursor>",
+              "description": "Pagination cursor",
+              "required": false
+            },
+            {
+              "flags": "--limit <n>",
+              "description": "Max items per page",
+              "required": false
+            },
+            {
+              "flags": "--status <status>",
+              "description": "Publish-status filter: published (default), draft (draft-only), or all",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "get",
+          "aliases": [],
+          "fullCommand": "jai-studio workflows get",
+          "description": "Get a workflow by ID",
+          "args": [
+            {
+              "name": "workflowId",
+              "required": true,
+              "variadic": false,
+              "description": "Workflow ID",
+              "usage": "<workflowId>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "create",
+          "aliases": [],
+          "fullCommand": "jai-studio workflows create",
+          "description": "Create a workflow with an empty draft",
+          "args": [],
+          "options": [
+            {
+              "flags": "--name <name>",
+              "description": "Workflow name",
+              "required": true
+            },
+            {
+              "flags": "--description <desc>",
+              "description": "Description",
+              "required": false
+            },
+            {
+              "flags": "--disabled",
+              "description": "Create the workflow disabled",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "update",
+          "aliases": [],
+          "fullCommand": "jai-studio workflows update",
+          "description": "Update a workflow's name, description, or enabled state",
+          "args": [
+            {
+              "name": "workflowId",
+              "required": true,
+              "variadic": false,
+              "description": "Workflow ID",
+              "usage": "<workflowId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--name <name>",
+              "description": "Workflow name",
+              "required": false
+            },
+            {
+              "flags": "--description <desc>",
+              "description": "Description",
+              "required": false
+            },
+            {
+              "flags": "--enable",
+              "description": "Enable the workflow",
+              "required": false
+            },
+            {
+              "flags": "--disable",
+              "description": "Disable the workflow (deactivates its triggers)",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "save-draft",
+          "aliases": [],
+          "fullCommand": "jai-studio workflows save-draft",
+          "description": "Save a workflow definition as the draft without publishing",
+          "args": [
+            {
+              "name": "workflowId",
+              "required": true,
+              "variadic": false,
+              "description": "Workflow ID",
+              "usage": "<workflowId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--file <path>",
+              "description": "Definition JSON file: the `definition` object printed by `workflows get` (graph, optional features, draftUpdatedAt)",
+              "required": true
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "publish",
+          "aliases": [],
+          "fullCommand": "jai-studio workflows publish",
+          "description": "Publish a workflow definition as its live snapshot and register its triggers",
+          "args": [
+            {
+              "name": "workflowId",
+              "required": true,
+              "variadic": false,
+              "description": "Workflow ID",
+              "usage": "<workflowId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--file <path>",
+              "description": "Definition JSON file: the `definition` object printed by `workflows get` (graph, optional features, draftUpdatedAt)",
+              "required": true
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "delete",
+          "aliases": [],
+          "fullCommand": "jai-studio workflows delete",
+          "description": "Delete a workflow",
+          "args": [
+            {
+              "name": "workflowId",
+              "required": true,
+              "variadic": false,
+              "description": "Workflow ID",
+              "usage": "<workflowId>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        },
+        {
+          "name": "run",
+          "aliases": [],
+          "fullCommand": "jai-studio workflows run",
+          "description": "Trigger a workflow run",
+          "args": [
+            {
+              "name": "workflowId",
+              "required": true,
+              "variadic": false,
+              "description": "Workflow ID",
+              "usage": "<workflowId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--input <json>",
+              "description": "Input data as JSON string",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "run-and-wait",
+          "aliases": [],
+          "fullCommand": "jai-studio workflows run-and-wait",
+          "description": "Trigger a workflow and wait for completion",
+          "args": [
+            {
+              "name": "workflowId",
+              "required": true,
+              "variadic": false,
+              "description": "Workflow ID",
+              "usage": "<workflowId>"
+            }
+          ],
+          "options": [
+            {
+              "flags": "--input <json>",
+              "description": "Input data as JSON string",
+              "required": false
+            },
+            {
+              "flags": "--timeout <seconds>",
+              "description": "Timeout in seconds (1-270, default: 60)",
+              "required": false
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "status",
+          "aliases": [],
+          "fullCommand": "jai-studio workflows status",
+          "description": "Get the status/result of a workflow run",
+          "args": [
+            {
+              "name": "runId",
+              "required": true,
+              "variadic": false,
+              "description": "Run ID",
+              "usage": "<runId>"
+            }
+          ],
+          "options": [],
+          "subcommands": []
+        }
+      ]
+    }
+  ]
+}

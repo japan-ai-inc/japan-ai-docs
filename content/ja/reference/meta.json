@@ -1,8 +1,11 @@
 {
-  "title": "Public API リファレンス",
+  "title": "リファレンス (API / SDK / CLI)",
   "defaultOpen": false,
   "pages": [
     "index",
+    "sdk",
+    "cli",
+    "---Public API (OpenAPI)---",
     "agents",
     "conversation-flows",
     "credit-usage",
