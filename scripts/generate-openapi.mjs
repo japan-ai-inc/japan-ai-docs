@@ -40,11 +40,13 @@ async function fetchSwaggerIfRequested() {
   }
 }
 
-function cleanDir(dir) {
-  if (fs.existsSync(dir)) {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
+function cleanOpenApiFiles(dir) {
   fs.mkdirSync(dir, { recursive: true });
+  const preserve = new Set(['sdk.mdx', 'cli.mdx']);
+  for (const entry of fs.readdirSync(dir)) {
+    if (preserve.has(entry)) continue;
+    fs.rmSync(path.join(dir, entry), { recursive: true, force: true });
+  }
 }
 
 await fetchSwaggerIfRequested();
@@ -72,7 +74,7 @@ const locales = [
 
 for (const locale of locales) {
   const outDir = path.join(REPO_ROOT, 'content', locale.code, 'reference');
-  cleanDir(outDir);
+  cleanOpenApiFiles(outDir);
 
   await generateFiles({
     input: openapi,
@@ -91,7 +93,7 @@ for (const locale of locales) {
   // Add an overview index page for the reference section
   const generatedFiles = fs
     .readdirSync(outDir)
-    .filter((f) => f.endsWith('.mdx'))
+    .filter((f) => f.endsWith('.mdx') && !['index.mdx', 'sdk.mdx', 'cli.mdx'].includes(f))
     .sort();
 
   const indexContent = `---
@@ -104,15 +106,31 @@ ${locale.description}
 - **Base URL**: \`https://api.japan-ai.co.jp\`
 - **OpenAPI Spec**: [\`/api/swagger.json\`](https://api.japan-ai.co.jp/api/swagger.json)
 - **Authentication**: \`x-api-key: <PROJECT_API_KEY>\` ${locale.code === 'ja' ? 'または' : 'or'} \`Authorization: Bearer <PROJECT_API_KEY>\`
+- **SDK Reference**: [${locale.code === 'ja' ? 'SDK リファレンス' : 'SDK Reference'}](${locale.code === 'en' ? '/en' : ''}/reference/sdk)
+- **CLI Reference**: [${locale.code === 'ja' ? 'CLI コマンドリファレンス' : 'CLI Command Reference'}](${locale.code === 'en' ? '/en' : ''}/reference/cli)
 
 ${locale.code === 'ja' ? '左のサイドバーから各 API グループのエンドポイント仕様・リクエスト/レスポンススキーマを確認できます。' : 'Select an API group from the sidebar to inspect endpoint specifications, parameters, and request/response schemas.'}
 `;
   fs.writeFileSync(path.join(outDir, 'index.mdx'), indexContent, 'utf8');
 
+  const extra = [];
+  if (fs.existsSync(path.join(outDir, 'sdk.mdx'))) extra.push('sdk');
+  if (fs.existsSync(path.join(outDir, 'cli.mdx'))) extra.push('cli');
+
   const meta = {
-    title: locale.title,
+    title:
+      locale.code === 'ja'
+        ? 'リファレンス (API / SDK / CLI)'
+        : 'Reference (API / SDK / CLI)',
     defaultOpen: false,
-    pages: ['index', ...generatedFiles.map((f) => f.replace(/\.mdx$/, ''))],
+    pages: [
+      'index',
+      ...extra,
+      ...(extra.length > 0
+        ? [locale.code === 'ja' ? '---Public API (OpenAPI)---' : '---Public API (OpenAPI)---']
+        : []),
+      ...generatedFiles.map((f) => f.replace(/\.mdx$/, '')),
+    ],
   };
   fs.writeFileSync(
     path.join(outDir, 'meta.json'),

@@ -1,0 +1,682 @@
+{
+  "packageName": "@japan-ai-inc/studio-sdk",
+  "version": "0.12.0",
+  "modules": [
+    {
+      "property": "objects",
+      "className": "ObjectsClient",
+      "methods": [
+        {
+          "name": "define",
+          "signature": "define(objectId: string): ObjectHandle<T>",
+          "params": "objectId: string",
+          "returnType": "ObjectHandle<T>",
+          "doc": ""
+        },
+        {
+          "name": "list",
+          "signature": "list(query?: ListQuery, options?: RequestConfig): Promise<PaginatedResponse<ObjectDefinition>>",
+          "params": "query?: ListQuery, options?: RequestConfig",
+          "returnType": "Promise<PaginatedResponse<ObjectDefinition>>",
+          "doc": ""
+        },
+        {
+          "name": "get",
+          "signature": "get(objectId: string, options?: RequestConfig): Promise<ObjectDefinition>",
+          "params": "objectId: string, options?: RequestConfig",
+          "returnType": "Promise<ObjectDefinition>",
+          "doc": ""
+        },
+        {
+          "name": "create",
+          "signature": "create(input: CreateObjectInput, options?: RequestConfig): Promise<ObjectDefinition>",
+          "params": "input: CreateObjectInput, options?: RequestConfig",
+          "returnType": "Promise<ObjectDefinition>",
+          "doc": ""
+        },
+        {
+          "name": "update",
+          "signature": "update(objectId: string, input: UpdateObjectInput, options?: RequestConfig): Promise<ObjectDefinition>",
+          "params": "objectId: string, input: UpdateObjectInput, options?: RequestConfig",
+          "returnType": "Promise<ObjectDefinition>",
+          "doc": ""
+        },
+        {
+          "name": "delete",
+          "signature": "delete(objectId: string, options?: RequestConfig): Promise<void>",
+          "params": "objectId: string, options?: RequestConfig",
+          "returnType": "Promise<void>",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "property": "storage",
+      "className": "StorageClient",
+      "methods": [
+        {
+          "name": "list",
+          "signature": "list(query?: ListFilesQuery, options?: RequestConfig): Promise<ListFilesResponse>",
+          "params": "query?: ListFilesQuery, options?: RequestConfig",
+          "returnType": "Promise<ListFilesResponse>",
+          "doc": ""
+        },
+        {
+          "name": "upload",
+          "signature": "upload(files: File | Blob | Array<File | Blob>, options?: UploadOptions): Promise<UploadResult>",
+          "params": "files: File | Blob | Array<File | Blob>, options?: UploadOptions",
+          "returnType": "Promise<UploadResult>",
+          "doc": ""
+        },
+        {
+          "name": "download",
+          "signature": "download(fileId: string, options?: RequestConfig): Promise<Response>",
+          "params": "fileId: string, options?: RequestConfig",
+          "returnType": "Promise<Response>",
+          "doc": ""
+        },
+        {
+          "name": "downloadFolder",
+          "signature": "downloadFolder(folderId: string, options?: DownloadFolderOptions): Promise<Response>",
+          "params": "folderId: string, options?: DownloadFolderOptions",
+          "returnType": "Promise<Response>",
+          "doc": ""
+        },
+        {
+          "name": "getMetadata",
+          "signature": "getMetadata(fileId: string, options?: RequestConfig): Promise<FileMetadata>",
+          "params": "fileId: string, options?: RequestConfig",
+          "returnType": "Promise<FileMetadata>",
+          "doc": ""
+        },
+        {
+          "name": "getDownloadUrl",
+          "signature": "getDownloadUrl(fileId: string, options?: RequestConfig & {\n        expiresInMinutes?: number;\n    }): Promise<DownloadUrlResult>",
+          "params": "fileId: string, options?: RequestConfig & {\n        expiresInMinutes?: number;\n    }",
+          "returnType": "Promise<DownloadUrlResult>",
+          "doc": ""
+        },
+        {
+          "name": "deleteFile",
+          "signature": "deleteFile(fileId: string, options?: RequestConfig): Promise<DeleteFileResult>",
+          "params": "fileId: string, options?: RequestConfig",
+          "returnType": "Promise<DeleteFileResult>",
+          "doc": ""
+        },
+        {
+          "name": "createFolder",
+          "signature": "createFolder(options: CreateFolderOptions): Promise<CreateFolderResult>",
+          "params": "options: CreateFolderOptions",
+          "returnType": "Promise<CreateFolderResult>",
+          "doc": ""
+        },
+        {
+          "name": "listFolderContents",
+          "signature": "listFolderContents(folderId: string, options?: ListFolderOptions): Promise<ListFilesResponse>",
+          "params": "folderId: string, options?: ListFolderOptions",
+          "returnType": "Promise<ListFilesResponse>",
+          "doc": ""
+        },
+        {
+          "name": "deleteFolder",
+          "signature": "deleteFolder(folderId: string, options?: RequestConfig): Promise<DeleteFolderResult>",
+          "params": "folderId: string, options?: RequestConfig",
+          "returnType": "Promise<DeleteFolderResult>",
+          "doc": ""
+        },
+        {
+          "name": "prepareUpload",
+          "signature": "prepareUpload(options: PrepareUploadOptions): Promise<PrepareUploadResult>",
+          "params": "options: PrepareUploadOptions",
+          "returnType": "Promise<PrepareUploadResult>",
+          "doc": ""
+        },
+        {
+          "name": "finalizeUpload",
+          "signature": "finalizeUpload(options: FinalizeUploadOptions): Promise<StorageFile>",
+          "params": "options: FinalizeUploadOptions",
+          "returnType": "Promise<StorageFile>",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "property": "agents",
+      "className": "AgentsClient",
+      "methods": [
+        {
+          "name": "list",
+          "signature": "list(query?: ListAgentsQuery, options?: RequestConfig): Promise<ListAgentsResponse>",
+          "params": "query?: ListAgentsQuery, options?: RequestConfig",
+          "returnType": "Promise<ListAgentsResponse>",
+          "doc": ""
+        },
+        {
+          "name": "get",
+          "signature": "get(agentId: string, options?: RequestConfig): Promise<AgentDetail>",
+          "params": "agentId: string, options?: RequestConfig",
+          "returnType": "Promise<AgentDetail>",
+          "doc": ""
+        },
+        {
+          "name": "create",
+          "signature": "create(input: CreateAgentInput, options?: RequestConfig): Promise<CreateAgentResult>",
+          "params": "input: CreateAgentInput, options?: RequestConfig",
+          "returnType": "Promise<CreateAgentResult>",
+          "doc": "Create a project agent from a definition, owned by the key's creator. Needs a project API key with `agent:write`; a tool or model the creator is not offered is refused with `AGENT_DEFINITION_NAME_NOT_AVAILABLE`. Not idempotent: find an agent by name with `list()` before creating. With `flowId` the agent is created already bound to that conversation flow, or not created, and needs no prompt; the result's `flow` reports the binding."
+        },
+        {
+          "name": "getDefinition",
+          "signature": "getDefinition(agentId: string, options?: RequestConfig): Promise<AgentDefinitionResult>",
+          "params": "agentId: string, options?: RequestConfig",
+          "returnType": "Promise<AgentDefinitionResult>",
+          "doc": "An agent's definition, in the shape `update()` accepts. Needs `agent:write`."
+        },
+        {
+          "name": "update",
+          "signature": "update(agentId: string, input: UpdateAgentInput, options?: RequestConfig): Promise<AgentDefinitionResult>",
+          "params": "agentId: string, input: UpdateAgentInput, options?: RequestConfig",
+          "returnType": "Promise<AgentDefinitionResult>",
+          "doc": "Change the fields sent: an array replaces the stored list and `null` clears the field. Needs `agent:write`."
+        },
+        {
+          "name": "delete",
+          "signature": "delete(agentId: string, input?: DeleteAgentInput, options?: RequestConfig): Promise<DeleteAgentResult>",
+          "params": "agentId: string, input?: DeleteAgentInput, options?: RequestConfig",
+          "returnType": "Promise<DeleteAgentResult>",
+          "doc": "Delete an agent the project owns. Its conversations are kept, and a conversation flow bound to it is not deleted. Refused while a LINE or Slack connection answers through the agent (`AGENT_BOUND_TO_CHANNEL`), and, without `force`, while it answers through a published flow (`flow_active`). Needs a project API key with `agent:write`."
+        },
+        {
+          "name": "bindFlow",
+          "signature": "bindFlow(agentId: string, input: BindAgentFlowInput, options?: RequestConfig): Promise<BindAgentFlowResult>",
+          "params": "agentId: string, input: BindAgentFlowInput, options?: RequestConfig",
+          "returnType": "Promise<BindAgentFlowResult>",
+          "doc": "Bind a conversation flow to a slot of an agent. A flow is bound to at most one agent, and the two slots of an agent hold different flows. Needs a project API key with `agent:write`."
+        },
+        {
+          "name": "unbindFlow",
+          "signature": "unbindFlow(agentId: string, input?: UnbindAgentFlowInput, options?: RequestConfig): Promise<BindAgentFlowResult>",
+          "params": "agentId: string, input?: UnbindAgentFlowInput, options?: RequestConfig",
+          "returnType": "Promise<BindAgentFlowResult>",
+          "doc": "Empty a slot of an agent; the result's `flowId` is the flow removed. The normal slot of an enabled agent cannot be emptied (`FLOW_AGENT_ENABLED`): disable the agent first. Needs a project API key with `agent:write`."
+        },
+        {
+          "name": "createRoom",
+          "signature": "createRoom(agentId: string, options?: RequestConfig): Promise<CreateRoomResult>",
+          "params": "agentId: string, options?: RequestConfig",
+          "returnType": "Promise<CreateRoomResult>",
+          "doc": ""
+        },
+        {
+          "name": "getMessages",
+          "signature": "getMessages(roomId: string, query?: GetMessagesQuery, options?: RequestConfig): Promise<GetMessagesResponse>",
+          "params": "roomId: string, query?: GetMessagesQuery, options?: RequestConfig",
+          "returnType": "Promise<GetMessagesResponse>",
+          "doc": ""
+        },
+        {
+          "name": "listCanvasArtifacts",
+          "signature": "listCanvasArtifacts(roomId: string, query?: ListCanvasArtifactsQuery, options?: RequestConfig): Promise<ListCanvasArtifactsResponse>",
+          "params": "roomId: string, query?: ListCanvasArtifactsQuery, options?: RequestConfig",
+          "returnType": "Promise<ListCanvasArtifactsResponse>",
+          "doc": "List the canvas documents of a room (metadata only, oldest first). A PRIVATE room is visible only to its owner; a Project API key acts as its creator."
+        },
+        {
+          "name": "getCanvasArtifact",
+          "signature": "getCanvasArtifact(roomId: string, canvasArtifactId: string, options?: RequestConfig): Promise<CanvasArtifact>",
+          "params": "roomId: string, canvasArtifactId: string, options?: RequestConfig",
+          "returnType": "Promise<CanvasArtifact>",
+          "doc": "Get one canvas document of a room with its stored `content` and `contentHash`. An id from another room is reported as not found."
+        },
+        {
+          "name": "getSharedCanvasArtifact",
+          "signature": "getSharedCanvasArtifact(canvasArtifactId: string, options?: RequestConfig): Promise<SharedCanvasArtifact>",
+          "params": "canvasArtifactId: string, options?: RequestConfig",
+          "returnType": "Promise<SharedCanvasArtifact>",
+          "doc": "Read one canvas by its id, the `<id>` of a chat app `/canvas/<id>` link, as the signed-in user, with no room id. Readable exactly when the chat app's viewer shows the canvas to this user (the owner, members it is shared with, the organization's members for `ORGANIZATION`, anyone for `PUBLIC`, ...), and only a canvas of the Page's organization or a `PUBLIC` one. Anything else is reported as not found (404); a password-protected canvas is refused with `CANVAS_PASSWORD_PROTECTED`. Studio Page (PRS) only: API keys are refused. An html_slide deck comes with `assetUrls`, its `room://` pictures signed for one hour."
+        },
+        {
+          "name": "putCanvasArtifact",
+          "signature": "putCanvasArtifact(roomId: string, canvasArtifactId: string, input: PutCanvasArtifactInput, options?: RequestConfig): Promise<PutCanvasArtifactResult>",
+          "params": "roomId: string, canvasArtifactId: string, input: PutCanvasArtifactInput, options?: RequestConfig",
+          "returnType": "Promise<PutCanvasArtifactResult>",
+          "doc": "Create or replace an hslides deck in a room canvas under an id you choose (a UUID), so a write whose outcome is unknown can be repeated with the same id. A new id creates the canvas with the room's share scope; an existing one has its name and text replaced, and an equal repeat changes nothing. Studio Page (PRS) only: the signed-in user must be allowed to write the room, a room created through this API; API keys are refused. Refusals throw `AgentsApiError` with a `code`."
+        },
+        {
+          "name": "publishCanvasArtifact",
+          "signature": "publishCanvasArtifact(roomId: string, canvasArtifactId: string, scope: PublicationScope, options?: RequestConfig): Promise<CanvasArtifactSummary>",
+          "params": "roomId: string, canvasArtifactId: string, scope: PublicationScope, options?: RequestConfig",
+          "returnType": "Promise<CanvasArtifactSummary>",
+          "doc": "Open a deck canvas to anyone with its `url` (`PUBLIC`) or to the signed-in members of its organization (`ORGANIZATION`), clearing a password set in the chat app. `PUBLIC` is refused where the organization does not allow public sharing (`PUBLIC_SHARING_DISABLED`); `ORGANIZATION` needs no such permission and is refused in a room readable without a session (`ROOM_IS_PUBLIC`). The scope is in the path, so a deployment without it answers 404 and changes nothing. The same callers as `putCanvasArtifact()`; a repeat changes nothing."
+        },
+        {
+          "name": "unpublishCanvasArtifact",
+          "signature": "unpublishCanvasArtifact(roomId: string, canvasArtifactId: string, options?: RequestConfig): Promise<CanvasArtifactSummary>",
+          "params": "roomId: string, canvasArtifactId: string, options?: RequestConfig",
+          "returnType": "Promise<CanvasArtifactSummary>",
+          "doc": "Return a deck canvas to its room's share scope, so its link no longer opens without signing in. Refused with `ROOM_IS_PUBLIC` while the room itself is readable without a session. The same callers as `putCanvasArtifact()`; a repeat changes nothing."
+        },
+        {
+          "name": "invoke",
+          "signature": "invoke(agentId: string, input: InvokeInput, options?: RequestConfig): Promise<InvokeResponse>",
+          "params": "agentId: string, input: InvokeInput, options?: RequestConfig",
+          "returnType": "Promise<InvokeResponse>",
+          "doc": ""
+        },
+        {
+          "name": "invokeStream",
+          "signature": "invokeStream(agentId: string, input: InvokeInput, options?: RequestConfig): AsyncGenerator<ChatStreamEvent>",
+          "params": "agentId: string, input: InvokeInput, options?: RequestConfig",
+          "returnType": "AsyncGenerator<ChatStreamEvent>",
+          "doc": ""
+        },
+        {
+          "name": "listCompareModels",
+          "signature": "listCompareModels(agentId: string, options?: RequestConfig): Promise<CompareModelsResult>",
+          "params": "agentId: string, options?: RequestConfig",
+          "returnType": "Promise<CompareModelsResult>",
+          "doc": "The models the signed-in user may compare on an Agent: the models the platform would admit for a `compare()` turn (organization model settings, plan, the Agent's model list and the user's model permissions), with display data and advisory cost. Also says how many models a turn takes and whether candidates may use tools now."
+        },
+        {
+          "name": "compare",
+          "signature": "compare(agentId: string, input: CompareInput, options?: RequestConfig): AsyncGenerator<CompareStreamEvent>",
+          "params": "agentId: string, input: CompareInput, options?: RequestConfig",
+          "returnType": "AsyncGenerator<CompareStreamEvent>",
+          "doc": "Ask 2–4 models for one answer each to the same user turn. The room shows the primary model's answer (or the lowest successful one) and keeps the others as candidates that `adoptCandidate()` can switch to. Yields `candidates_started` (with the `turnId`), interleaved `delta` events tagged with `candidateIndex`, one `candidate_done` per model, then `turn_done`. When candidates may use read-only tools (`tools`), a candidate also yields `tool` events and `candidate_reset` (drop its streamed text so far). With `files` the request is sent as multipart form data. Each model is billed."
+        },
+        {
+          "name": "adoptCandidate",
+          "signature": "adoptCandidate(roomId: string, turnId: string, candidateIndex: number, options?: RequestConfig): Promise<AdoptCandidateResult>",
+          "params": "roomId: string, turnId: string, candidateIndex: number, options?: RequestConfig",
+          "returnType": "Promise<AdoptCandidateResult>",
+          "doc": "Make one candidate of the room's last turn its visible answer. Only the room owner can adopt, and only while the room is idle. Idempotent."
+        },
+        {
+          "name": "getTurns",
+          "signature": "getTurns(roomId: string, query?: GetTurnsQuery, options?: RequestConfig): Promise<GetTurnsResponse>",
+          "params": "roomId: string, query?: GetTurnsQuery, options?: RequestConfig",
+          "returnType": "Promise<GetTurnsResponse>",
+          "doc": "Read a room's turns (question, visible answer and candidates), newest page first and oldest first within a page. Page backwards with `before: nextBefore` until `nextBefore` is null."
+        },
+        {
+          "name": "getTurnCredits",
+          "signature": "getTurnCredits(requestIds: string[], options?: RequestConfig): Promise<CreditsResult>",
+          "params": "requestIds: string[], options?: RequestConfig",
+          "returnType": "Promise<CreditsResult>",
+          "doc": "What the signed-in user's own turns cost, by their request ids (`InvokeResponse.requestId`, `ChatStreamDelta.requestId`): 1-200 ids, turns of this project from the last 24 hours. The ledger holds a turn seconds after it ends, so a read right after it may be 0; `followTurnCredits()` reads again for you."
+        },
+        {
+          "name": "getRoomCredits",
+          "signature": "getRoomCredits(roomId: string, options?: RequestConfig): Promise<CreditsResult>",
+          "params": "roomId: string, options?: RequestConfig",
+          "returnType": "Promise<CreditsResult>",
+          "doc": "What a room's turns have cost in all, whoever made them, including the workflows they called and background coworkers. Readable by whoever may read the room. It lags a turn by a few seconds."
+        },
+        {
+          "name": "followTurnCredits",
+          "signature": "followTurnCredits(requestIds: string[], options?: FollowCreditsOptions): AsyncGenerator<number>",
+          "params": "requestIds: string[], options?: FollowCreditsOptions",
+          "returnType": "AsyncGenerator<number>",
+          "doc": "Follow what turns cost as the ledger fills: read 5 s, 30 s, 2 min and 5 min after the call, and yield each larger total. It ends after the last read, when `signal` aborts, or where the cost cannot be read (403, 404); a read that fails otherwise is left to the next. No ids (an action that made no turn) yield nothing."
+        },
+        {
+          "name": "followRoomCredits",
+          "signature": "followRoomCredits(roomId: string, options?: FollowCreditsOptions): AsyncGenerator<number>",
+          "params": "roomId: string, options?: FollowCreditsOptions",
+          "returnType": "AsyncGenerator<number>",
+          "doc": "Follow a room's total after a turn, as `followTurnCredits()` does."
+        }
+      ]
+    },
+    {
+      "property": "workflows",
+      "className": "WorkflowsClient",
+      "methods": [
+        {
+          "name": "list",
+          "signature": "list(query?: ListWorkflowsQuery, options?: RequestConfig): Promise<ListWorkflowsResponse>",
+          "params": "query?: ListWorkflowsQuery, options?: RequestConfig",
+          "returnType": "Promise<ListWorkflowsResponse>",
+          "doc": ""
+        },
+        {
+          "name": "get",
+          "signature": "get(workflowId: string, options?: RequestConfig): Promise<WorkflowDetail>",
+          "params": "workflowId: string, options?: RequestConfig",
+          "returnType": "Promise<WorkflowDetail>",
+          "doc": ""
+        },
+        {
+          "name": "create",
+          "signature": "create(input: CreateWorkflowInput, options?: RequestConfig): Promise<Workflow>",
+          "params": "input: CreateWorkflowInput, options?: RequestConfig",
+          "returnType": "Promise<Workflow>",
+          "doc": ""
+        },
+        {
+          "name": "update",
+          "signature": "update(workflowId: string, input: UpdateWorkflowInput, options?: RequestConfig): Promise<Workflow>",
+          "params": "workflowId: string, input: UpdateWorkflowInput, options?: RequestConfig",
+          "returnType": "Promise<Workflow>",
+          "doc": ""
+        },
+        {
+          "name": "saveDraft",
+          "signature": "saveDraft(workflowId: string, input: WorkflowDefinitionInput, options?: RequestConfig): Promise<SaveDraftResult>",
+          "params": "workflowId: string, input: WorkflowDefinitionInput, options?: RequestConfig",
+          "returnType": "Promise<SaveDraftResult>",
+          "doc": ""
+        },
+        {
+          "name": "delete",
+          "signature": "delete(workflowId: string, options?: RequestConfig): Promise<void>",
+          "params": "workflowId: string, options?: RequestConfig",
+          "returnType": "Promise<void>",
+          "doc": ""
+        },
+        {
+          "name": "publish",
+          "signature": "publish(workflowId: string, input: WorkflowDefinitionInput, options?: RequestConfig): Promise<PublishWorkflowResult>",
+          "params": "workflowId: string, input: WorkflowDefinitionInput, options?: RequestConfig",
+          "returnType": "Promise<PublishWorkflowResult>",
+          "doc": ""
+        },
+        {
+          "name": "run",
+          "signature": "run(workflowId: string, input?: RunWorkflowInput, options?: RequestConfig): Promise<RunWorkflowResult>",
+          "params": "workflowId: string, input?: RunWorkflowInput, options?: RequestConfig",
+          "returnType": "Promise<RunWorkflowResult>",
+          "doc": ""
+        },
+        {
+          "name": "getRunResult",
+          "signature": "getRunResult(runId: string, options?: RequestConfig): Promise<WorkflowRunResult>",
+          "params": "runId: string, options?: RequestConfig",
+          "returnType": "Promise<WorkflowRunResult>",
+          "doc": ""
+        },
+        {
+          "name": "runAndWait",
+          "signature": "runAndWait(workflowId: string, input?: RunAndWaitInput, options?: RequestConfig): Promise<WorkflowRunResult>",
+          "params": "workflowId: string, input?: RunAndWaitInput, options?: RequestConfig",
+          "returnType": "Promise<WorkflowRunResult>",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "property": "pages",
+      "className": "PagesClient",
+      "methods": [
+        {
+          "name": "prepareUpload",
+          "signature": "prepareUpload(options: PreparePageUploadOptions): Promise<PreparePageUploadResult>",
+          "params": "options: PreparePageUploadOptions",
+          "returnType": "Promise<PreparePageUploadResult>",
+          "doc": ""
+        },
+        {
+          "name": "prepareVersionUpload",
+          "signature": "prepareVersionUpload(pageId: string, options: PreparePageUploadOptions): Promise<PreparePageUploadResult>",
+          "params": "pageId: string, options: PreparePageUploadOptions",
+          "returnType": "Promise<PreparePageUploadResult>",
+          "doc": ""
+        },
+        {
+          "name": "uploadZip",
+          "signature": "uploadZip(upload: PreparePageUploadResult, zipBody: PageZipBody, options?: RequestConfig): Promise<void>",
+          "params": "upload: PreparePageUploadResult, zipBody: PageZipBody, options?: RequestConfig",
+          "returnType": "Promise<void>",
+          "doc": ""
+        },
+        {
+          "name": "deployUploadedZip",
+          "signature": "deployUploadedZip(options: DeployUploadedZipOptions): Promise<PageDeployResult>",
+          "params": "options: DeployUploadedZipOptions",
+          "returnType": "Promise<PageDeployResult>",
+          "doc": ""
+        },
+        {
+          "name": "deployInlineZip",
+          "signature": "deployInlineZip(options: Omit<DeployUploadedZipOptions, \"uploadPath\"> & {\n        zipBase64: string;\n    }): Promise<PageDeployResult>",
+          "params": "options: Omit<DeployUploadedZipOptions, \"uploadPath\"> & {\n        zipBase64: string;\n    }",
+          "returnType": "Promise<PageDeployResult>",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "property": "platform",
+      "className": "PlatformClient",
+      "methods": [
+        {
+          "name": "isAvailable",
+          "signature": "isAvailable(): boolean",
+          "params": "",
+          "returnType": "boolean",
+          "doc": "Returns true when running inside PRS (window.JapanAI is injected)."
+        },
+        {
+          "name": "getContext",
+          "signature": "getContext(): PlatformContext | null",
+          "params": "",
+          "returnType": "PlatformContext | null",
+          "doc": "Synchronous context read — returns null when outside PRS."
+        },
+        {
+          "name": "waitForReady",
+          "signature": "waitForReady(timeoutMs?: number): Promise<PlatformContext | null>",
+          "params": "timeoutMs?: number",
+          "returnType": "Promise<PlatformContext | null>",
+          "doc": "Wait for PRS to become ready. Resolves immediately if already available, otherwise listens for the `prs-auth-ready` event. Falls back to `null` after `timeoutMs`."
+        },
+        {
+          "name": "chat",
+          "signature": "chat(options: PlatformChatOptions): Promise<PlatformChatResponse>",
+          "params": "options: PlatformChatOptions",
+          "returnType": "Promise<PlatformChatResponse>",
+          "doc": "POST /api/agent-chat — PRS-proxied chat endpoint."
+        },
+        {
+          "name": "openTask",
+          "signature": "openTask(data: Record<string, unknown> | Record<string, unknown>[] | null, userPrompt?: string, options?: OpenTaskOptions): Promise<OpenTaskResult>",
+          "params": "data: Record<string, unknown> | Record<string, unknown>[] | null, userPrompt?: string, options?: OpenTaskOptions",
+          "returnType": "Promise<OpenTaskResult>",
+          "doc": "Delegates to window.JapanAI.openTask()"
+        },
+        {
+          "name": "openAppSettings",
+          "signature": "openAppSettings(tab?: AppSettingsTab): Promise<void>",
+          "params": "tab?: AppSettingsTab",
+          "returnType": "Promise<void>",
+          "doc": "Opens the installed App's settings dialog over this Page. Tabs the viewer cannot use are hidden, so the dialog may open on another tab."
+        },
+        {
+          "name": "logout",
+          "signature": "logout(): Promise<boolean>",
+          "params": "",
+          "returnType": "Promise<boolean>",
+          "doc": "Revokes PRS sessions for the current Page session subject and reloads the Page document."
+        }
+      ]
+    },
+    {
+      "property": "members",
+      "className": "MembersClient",
+      "methods": [
+        {
+          "name": "list",
+          "signature": "list(query?: ListMembersQuery, options?: RequestConfig): Promise<ListMembersResponse>",
+          "params": "query?: ListMembersQuery, options?: RequestConfig",
+          "returnType": "Promise<ListMembersResponse>",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "property": "datasets",
+      "className": "DatasetsClient",
+      "methods": [
+        {
+          "name": "list",
+          "signature": "list(query?: ListDatasetsQuery, options?: RequestConfig): Promise<ListDatasetsResponse>",
+          "params": "query?: ListDatasetsQuery, options?: RequestConfig",
+          "returnType": "Promise<ListDatasetsResponse>",
+          "doc": ""
+        },
+        {
+          "name": "search",
+          "signature": "search(datasetId: string, input: SearchDatasetInput, options?: RequestConfig): Promise<SearchDatasetResponse>",
+          "params": "datasetId: string, input: SearchDatasetInput, options?: RequestConfig",
+          "returnType": "Promise<SearchDatasetResponse>",
+          "doc": "Retrieval only: the dataset chunks closest to the query."
+        },
+        {
+          "name": "create",
+          "signature": "create(input: CreateDatasetInput, options?: RequestConfig): Promise<Dataset>",
+          "params": "input: CreateDatasetInput, options?: RequestConfig",
+          "returnType": "Promise<Dataset>",
+          "doc": "Creates an empty dataset in the project."
+        },
+        {
+          "name": "get",
+          "signature": "get(datasetId: string, options?: RequestConfig): Promise<Dataset>",
+          "params": "datasetId: string, options?: RequestConfig",
+          "returnType": "Promise<Dataset>",
+          "doc": ""
+        },
+        {
+          "name": "update",
+          "signature": "update(datasetId: string, input: UpdateDatasetInput, options?: RequestConfig): Promise<Dataset>",
+          "params": "datasetId: string, input: UpdateDatasetInput, options?: RequestConfig",
+          "returnType": "Promise<Dataset>",
+          "doc": ""
+        },
+        {
+          "name": "delete",
+          "signature": "delete(datasetId: string, options?: RequestConfig): Promise<DeleteDatasetResult>",
+          "params": "datasetId: string, options?: RequestConfig",
+          "returnType": "Promise<DeleteDatasetResult>",
+          "doc": "Deletion runs in the background. From the moment it starts the dataset is not found: `get()` and `getTransaction()` answer 404."
+        },
+        {
+          "name": "listDocuments",
+          "signature": "listDocuments(datasetId: string, query?: ListDocumentsQuery, options?: RequestConfig): Promise<ListDocumentsResponse>",
+          "params": "datasetId: string, query?: ListDocumentsQuery, options?: RequestConfig",
+          "returnType": "Promise<ListDocumentsResponse>",
+          "doc": ""
+        },
+        {
+          "name": "uploadFile",
+          "signature": "uploadFile(datasetId: string, file: File | Blob, options?: UploadDatasetFileOptions): Promise<UploadDatasetFileResult>",
+          "params": "datasetId: string, file: File | Blob, options?: UploadDatasetFileOptions",
+          "returnType": "Promise<UploadDatasetFileResult>",
+          "doc": "Uploads one file (TXT, CSV, DOCX, PPTX, PDF or XLSX, at most 200 MB) and starts its import. The PRS list/search filter rejects browser uploads with HTTP 405. Browser uploads require a PRS release that forwards the request and a Public API that authorizes the signed-in visitor. For direct development, call from a Node.js script outside the Page with a key for the target project. For an installed app, use a key for the installed project. The key acts on behalf of its creator. PRS has no Page background trigger for imports. Keep key-backed uploads out of Page startup hooks, timers and visitor-reachable routes, including routes that queue uploads."
+        },
+        {
+          "name": "importUrls",
+          "signature": "importUrls(datasetId: string, input: ImportDatasetUrlsInput, options?: RequestConfig): Promise<ImportDatasetUrlsResult>",
+          "params": "datasetId: string, input: ImportDatasetUrlsInput, options?: RequestConfig",
+          "returnType": "Promise<ImportDatasetUrlsResult>",
+          "doc": ""
+        },
+        {
+          "name": "deleteDocuments",
+          "signature": "deleteDocuments(datasetId: string, input: DeleteDocumentsInput, options?: RequestConfig): Promise<DeleteDocumentsResult>",
+          "params": "datasetId: string, input: DeleteDocumentsInput, options?: RequestConfig",
+          "returnType": "Promise<DeleteDocumentsResult>",
+          "doc": ""
+        },
+        {
+          "name": "getTransaction",
+          "signature": "getTransaction(datasetId: string, transactionId: string, options?: RequestConfig): Promise<DatasetTransaction>",
+          "params": "datasetId: string, transactionId: string, options?: RequestConfig",
+          "returnType": "Promise<DatasetTransaction>",
+          "doc": "Status of an import or a document deletion started by this module."
+        }
+      ]
+    },
+    {
+      "property": "scheduledTasks",
+      "className": "ScheduledTasksClient",
+      "methods": [
+        {
+          "name": "list",
+          "signature": "list(query?: ListScheduledTasksQuery, options?: RequestConfig): Promise<ListScheduledTasksResponse>",
+          "params": "query?: ListScheduledTasksQuery, options?: RequestConfig",
+          "returnType": "Promise<ListScheduledTasksResponse>",
+          "doc": "Newest first. Needs `task:read`."
+        },
+        {
+          "name": "create",
+          "signature": "create(input: CreateScheduledTaskInput, options?: RequestConfig): Promise<CreateScheduledTaskResult>",
+          "params": "input: CreateScheduledTaskInput, options?: RequestConfig",
+          "returnType": "Promise<CreateScheduledTaskResult>",
+          "doc": "Schedule a workflow created in the key's project. Needs `task:write` and `workflow:execute`. Not idempotent: find a task by name with `list()` first, and after a 5xx list again before retrying — the task may have been saved."
+        },
+        {
+          "name": "update",
+          "signature": "update(taskId: string, input: UpdateScheduledTaskInput, options?: RequestConfig): Promise<ScheduledTaskSummary>",
+          "params": "taskId: string, input: UpdateScheduledTaskInput, options?: RequestConfig",
+          "returnType": "Promise<ScheduledTaskSummary>",
+          "doc": "Change the fields sent. Needs `task:write` and `workflow:execute`."
+        },
+        {
+          "name": "delete",
+          "signature": "delete(taskId: string, options?: RequestConfig): Promise<void>",
+          "params": "taskId: string, options?: RequestConfig",
+          "returnType": "Promise<void>",
+          "doc": "Delete a task and cancel its pending runs. Needs `task:delete`."
+        }
+      ]
+    },
+    {
+      "property": "conversationFlows",
+      "className": "ConversationFlowsClient",
+      "methods": [
+        {
+          "name": "list",
+          "signature": "list(query?: ListConversationFlowsQuery, options?: RequestConfig): Promise<ListConversationFlowsResponse>",
+          "params": "query?: ListConversationFlowsQuery, options?: RequestConfig",
+          "returnType": "Promise<ListConversationFlowsResponse>",
+          "doc": "Newest first, without the compiled graph. Needs `agent:read`. Page by passing `nextOffset` back as `offset` until it is null."
+        },
+        {
+          "name": "create",
+          "signature": "create(input: CreateConversationFlowInput, options?: RequestConfig): Promise<ConversationFlowSummary>",
+          "params": "input: CreateConversationFlowInput, options?: RequestConfig",
+          "returnType": "Promise<ConversationFlowSummary>",
+          "doc": "Compile the spec and save it as a new flow, a draft unless `status` says otherwise. No agent is created or bound. Needs `agent:execute`. Not idempotent: find a flow by title with `list()` before creating."
+        },
+        {
+          "name": "get",
+          "signature": "get(flowId: string, options?: RequestConfig): Promise<ConversationFlow>",
+          "params": "flowId: string, options?: RequestConfig",
+          "returnType": "Promise<ConversationFlow>",
+          "doc": "One flow with its compiled graph and metadata. Needs `agent:read`."
+        },
+        {
+          "name": "update",
+          "signature": "update(flowId: string, input: UpdateConversationFlowInput, options?: RequestConfig): Promise<ConversationFlow>",
+          "params": "flowId: string, input: UpdateConversationFlowInput, options?: RequestConfig",
+          "returnType": "Promise<ConversationFlow>",
+          "doc": "Save the fields sent; `spec` recompiles the flow. Send the `version` that was read as `baseRevision`, and a flow saved since is refused with `version_conflict`. Needs `agent:execute`."
+        },
+        {
+          "name": "delete",
+          "signature": "delete(flowId: string, input?: DeleteConversationFlowInput, options?: RequestConfig): Promise<DeleteConversationFlowResult>",
+          "params": "flowId: string, input?: DeleteConversationFlowInput, options?: RequestConfig",
+          "returnType": "Promise<DeleteConversationFlowResult>",
+          "doc": "Delete a flow, and with it the conversation-flow agent that answers through it; the result names the agents. A published flow is refused with `flow_active` unless `force` is set. Needs `agent:execute`."
+        },
+        {
+          "name": "compile",
+          "signature": "compile(input: CompileConversationFlowInput, options?: RequestConfig): Promise<CompileConversationFlowResult>",
+          "params": "input: CompileConversationFlowInput, options?: RequestConfig",
+          "returnType": "Promise<CompileConversationFlowResult>",
+          "doc": "Check and compile a spec without saving anything. A spec the compiler refuses raises `ConversationFlowsApiError` with every issue in `issues`. Needs `agent:read`."
+        }
+      ]
+    }
+  ]
+}

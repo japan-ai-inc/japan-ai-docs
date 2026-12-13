@@ -1,0 +1,53 @@
+name: Sync Reference Docs
+
+on:
+  schedule:
+    # Daily at 07:00 JST (22:00 UTC)
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    name: Sync OpenAPI / SDK / CLI Reference
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Update @japan-ai-inc/studio-sdk to latest
+        run: npm install -D @japan-ai-inc/studio-sdk@latest --ignore-scripts --no-audit --no-fund
+      - name: Regenerate OpenAPI, SDK, and CLI references
+        run: npm run generate:reference
+      - name: Check docs integrity
+        run: npm run check:docs
+      - name: Open or update sync PR if changes exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
+            echo "No reference changes detected."
+            exit 0
+          fi
+          BRANCH="chore/sync-reference-docs"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add package.json package-lock.json scripts/openapi/swagger.json scripts/generated/ content/ja/reference/ content/en/reference/
+          git commit -m "chore(reference): sync OpenAPI, SDK, and CLI reference"
+          git push --force origin "$BRANCH"
+          if ! gh pr view "$BRANCH" >/dev/null 2>&1; then
+            gh pr create \
+              --head "$BRANCH" \
+              --base main \
+              --title "chore(reference): sync OpenAPI, SDK, and CLI reference" \
+              --body "Auto-generated update from production \`/api/swagger.json\` and latest \`@japan-ai-inc/studio-sdk\`."
+          fi
