@@ -1,0 +1,186 @@
+---
+title: "SDK Storage"
+description: "Studio SDK's storage is a module for operating files and folders in a Project's Storage. Authentication and some operations differ by run location."
+---
+
+Studio SDK's `storage` is a module for operating files and folders in a Project's Storage. Authentication and some operations differ by run location.
+
+For execution modes, see [Execution Modes, Authentication, and Supported Scope](/en/development/execution-modes-and-auth), and for storage conditions, see [Storage Specifications and Limits](/en/build/storage-specs-and-limits). [Storage API](/en/api/storage-api) and [Hosted Page Storage API](/en/page-runtime/hosted-page-storage-api) cover the details.
+
+## Related articles
+
+- [Execution Modes, Authentication, and Supported Scope](/en/development/execution-modes-and-auth)
+- [Storage Specifications and Limits](/en/build/storage-specs-and-limits)
+- [Storage API](/en/api/storage-api)
+- [Hosted Page Storage API](/en/page-runtime/hosted-page-storage-api)
+
+## Before you begin
+
+- Use Node.js 22 or later with the SDK.
+- In local environments and Page runtime server processing, pass the API key only from the server side. In the browser of a Studio-hosted Page (the "Page browser"), use `createClient({ baseUrl: "" })`.
+- Obtain file IDs from a list or upload response.
+
+> Do not leave API keys or signed URLs in browsers, logs, source control, or inquiries.
+
+## Supported scope by execution mode
+
+`downloadFolder()` cannot be used in the Page browser.
+
+| Operation | Local | Page browser | Page runtime server | Notes |
+|---|---|---|---|---|
+| List and metadata | Available | Available | Available | Use `list()`, `listFolderContents()`, and `getMetadata()`. |
+| Upload files | Available | Available | Available | In the Page browser, `upload()` internally switches to a flow that uses a signed URL. |
+| Download files | Available | Available | Available | `download()` returns a `Response`. |
+| Signed download URL | Available | Available | Available | Use `getDownloadUrl()` to obtain the URL and expiration information. |
+| Delete files and folders | Available | Available | Available | `deleteFile()` and `deleteFolder()` are not substitutes for restoration. |
+| Download folder ZIP | Available | Not available | Available | In the Page browser, `downloadFolder()` returns an error. |
+
+## 1. Get a list
+
+With `list()`, you can specify `path`, `recursive`, `limit`, `cursor`, `orderBy`, and `orderDirection`.
+
+```ts
+const result = await studio.storage.list({
+  path: "/reports",
+  recursive: true,
+  limit: 50,
+  orderBy: "updatedAt",
+  orderDirection: "desc",
+});
+
+for (const file of result.files) {
+  console.log(file.fileId, file.path, file.sizeBytes);
+}
+
+if (result.nextCursor) {
+  const next = await studio.storage.list({ cursor: result.nextCursor });
+}
+```
+
+In the Page browser, list page size is 1–100, with a default of 50. To inspect only within a folder, use `listFolderContents()`.
+
+## 2. Upload files
+
+Pass a `File`, `Blob`, or array to `upload()`. `path` is the destination, and `conflictResolution: "replace"` replaces a file with the same name.
+
+```ts
+const input = document.querySelector<HTMLInputElement>("#file");
+const file = input?.files?.[0];
+if (!file) throw new Error("Please select a file");
+
+const uploaded = await studio.storage.upload(file, {
+  path: "/reports",
+  conflictResolution: "replace",
+});
+console.log(uploaded.files[0].fileId);
+```
+
+You can pass up to 20 files to a single `upload()`. Each file can be up to 2 GB. Split multiple-file requests so that their total does not exceed 2 GB.
+
+For large files, run `prepareUpload()`, `PUT` to `uploadUrl`, then `finalizeUpload()`. Pass `requiredHeaders`, `storageId`, and `replaceIntent` from the response unchanged.
+
+```ts
+const prepared = await studio.storage.prepareUpload({
+  fileName: file.name,
+  fileSize: file.size,
+  mimeType: file.type,
+  path: "/reports",
+  conflictResolution: "replace",
+});
+
+await fetch(prepared.uploadUrl, {
+  method: "PUT",
+  headers: prepared.requiredHeaders,
+  body: file,
+});
+
+const saved = await studio.storage.finalizeUpload({
+  storageId: prepared.storageId,
+  replaceIntent: prepared.replaceIntent,
+  fileName: file.name,
+  fileSize: file.size,
+  mimeType: file.type,
+  path: "/reports",
+});
+```
+
+> Do not treat uploaded data as a Storage file until `finalizeUpload()` succeeds. If communication fails, do not infer and reuse the URL or `replaceIntent`.
+
+## 3. Choose between downloads and signed URLs
+
+Use `download()` to process content, then obtain `blob()`, `text()`, and so on from the `Response`. For a temporary retrieval destination, use `getDownloadUrl()` to obtain a signed URL and `expiresAt`. If `expiresInMinutes` is omitted in the Page browser, the default is 60 minutes.
+
+```ts
+const response = await studio.storage.download("file-id");
+const blob = await response.blob();
+
+const { downloadUrl, expiresAt } = await studio.storage.getDownloadUrl(
+  "file-id",
+  { expiresInMinutes: 30 }
+);
+console.log(downloadUrl, expiresAt);
+```
+
+`downloadFolder()` is available only locally and in Page runtime server processing. Check [Storage Specifications and Limits](/en/build/storage-specs-and-limits) for folder ZIP constraints.
+
+## 4. Delete and operate folders
+
+Use `createFolder()` and `deleteFolder()` for folders, and `deleteFile()` for files. Check the target ID and path before deletion.
+
+```ts
+const folder = await studio.storage.createFolder({
+  folderName: "archive",
+  path: "/reports",
+});
+
+await studio.storage.deleteFile("file-id");
+const deleted = await studio.storage.deleteFolder(folder.folderId);
+console.log(deleted.deletedCount);
+```
+
+> Check the target and references before deletion.
+
+## Common misconceptions
+
+### You can add an API key in the Page browser to retrieve a folder ZIP
+
+You cannot. `downloadFolder()` is unsupported in the Page browser. Put the required processing in Page runtime server processing or change it to operate on individual files.
+
+### A signed URL is a permanent file URL
+
+It is not. Upload and download URLs expire. Obtain them again when needed.
+
+### If `upload()` succeeds, you do not need to check file count, size, or storage capacity
+
+This is not correct. `upload()` supports up to 20 files, with a maximum of 2 GB per file. Storage capacity and permissions also affect the result.
+
+## If something does not work
+
+| Situation | Check and action |
+|---|---|
+| An authentication error occurs | Check the target Project, API key, and run location. |
+| A Storage operation in the Page browser fails | Check that it runs in a Studio-hosted Page and is initialized with `baseUrl: ""`. |
+| Upload fails | Check the file count, size, storage capacity, permissions, `path`, and conflict setting. |
+| `finalizeUpload()` fails | Check `storageId`, file information, `replaceIntent`, and the PUT result. |
+| `downloadFolder()` fails in the Page browser | It is unsupported. Change to individual downloads or Page runtime server processing. |
+| You may have deleted the wrong target | Check the target path and execution record, then contact the administrator. |
+
+For an inquiry, record the execution mode, SDK version, target ID, operation date and time, error, and steps to reproduce. Do not attach API keys, cookies, signed URLs, or file contents.
+
+## Checklist
+
+- [ ] I decided whether it runs locally, in the Page browser, or in Page runtime server processing.
+- [ ] I initialized the Page browser with `createClient({ baseUrl: "" })` and did not include an API key.
+- [ ] I checked the target `fileId` or `folderId` from a list response.
+- [ ] I keep uploads to 20 or fewer files and each file and total request size at 2 GB or less.
+- [ ] I checked signed URL expiration and completion of `finalizeUpload()`.
+- [ ] I do not use `downloadFolder()` in the Page browser.
+- [ ] Before deletion, I checked the target path, references, and impact scope.
+
+## Next article
+
+- [Execution Modes, Authentication, and Supported Scope](/en/development/execution-modes-and-auth)
+- [Storage Specifications and Limits](/en/build/storage-specs-and-limits)
+- [Storage API](/en/api/storage-api)
+- [Hosted Page Storage API](/en/page-runtime/hosted-page-storage-api)
+- [Manage Project API Keys](/en/operations/manage-project-api-keys)

@@ -1,0 +1,111 @@
+---
+title: "How to Read This Manual by Role"
+description: "You do not need to read this manual from beginning to end. Start with the articles you need based on whether you currently use, build, manage, develop, or distribute."
+---
+
+You do not need to read this manual from beginning to end. Start with the articles you need based on whether you currently **use, build, manage, develop, or distribute**.
+
+This article guides you to entry points by role and the order of articles to read next. Procedures for features and detailed permission explanations are covered in their specialized articles.
+
+> A "role" here is a reader category for choosing articles. It does not represent a product role name or operation permission. One person may have multiple roles. The scope you can actually operate varies by settings and permissions for the target organization, Project, and App.
+
+## Choose an entry point based on what you want to do now
+
+| What you want to do now | Article to start with |
+|---|---|
+| Use an App you were directed to use | [Open an Installed App and Get Started](/en/use/open-installed-app) |
+| Use features in a shared Project | [Get Started in a Shared Project](/en/use/start-with-shared-project) |
+| Build a system that fits your work | [Choose Features by Goal](/en/getting-started/choose-features-by-goal) |
+| Select an App and install it in your organization | [Choose an App on the Marketplace](/en/use/choose-marketplace-app) |
+| Manage members, permissions, and connections | [Understand Organization, Project, and App Permissions](/en/operations/understand-org-project-app-permissions) |
+| Develop with code, SDKs, or APIs | [Choose Between the Web UI, AI Assistance, SDK, CLI, and API](/en/development/choose-dev-path) |
+| Deliver an App you created to users | [Design App Distribution from a Project](/en/distribution/design-app-distribution-from-project) |
+| Learn by operating Studio | [Your First Project and Agent](/en/labs/first-project-and-agent) |
+
+## User: Move work forward with prepared features
+
+People who use Apps or Projects do not need to learn building methods or API specifications first. Begin with the resource you were directed to use.
+
+1. **Check the entry point**: For an App, read [Open an Installed App and Get Started](/en/use/open-installed-app); for a Project, read [Get Started in a Shared Project](/en/use/start-with-shared-project).
+2. **Proceed to the article for the feature you use**: Choose [Move Your Work Forward from a Page](/en/use/work-with-pages) for screen operations, [Chat with an Agent and Check the Results](/en/use/chat-with-agents) for conversations, or [Run a Published Workflow](/en/use/run-published-workflow) for Workflow runs.
+3. **Configure only when your own connection is required**: Check [Connect Your Own External Accounts](/en/operations/connect-your-external-accounts).
+
+If data operations are part of your work, proceed to [View and Update Object Data](/en/use/view-and-update-object-records) or [Use Files in Storage](/en/use/use-storage-files).
+
+**If you only use a shared Project, you do not need to create a new Project yourself.** If you cannot find the target, ask an administrator to check the provided name, participation status, and permission to use it before creating a new one.
+
+## Creator: Build a system that fits the work
+
+People combining Agents, Workflows, data, Pages, and more first decide the purpose and minimum configuration before feature-specific operations.
+
+1. Use [Choose Features by Goal](/en/getting-started/choose-features-by-goal) to organize inputs, outputs, and required features.
+2. If you need a new work area, proceed to [Create a Project and Configure Basic Settings](/en/build/create-project-and-basic-settings). When changing an existing Project, first check the target of the change and its scope of impact. To build without writing code, read [Ask Studio Assistant to Build for You](/en/build/build-with-studio-assistant) (the feature must be enabled for your organization, and you need Editor or higher permission in the Project).
+3. Proceed to the building article for the feature you selected. For example, use [Create an Agent and Set Its Instructions and Models](/en/build/create-agent-instructions-and-models) for an Agent or [Configure Workflow Nodes](/en/build/configure-workflow-nodes) for a Workflow.
+4. Test before handing it to users. See [Test and Improve an Agent](/en/build/test-and-improve-agents) for Agents and [Test a Workflow Draft](/en/build/test-workflow-drafts) for Workflows.
+
+When adding automatic execution, organize the starting method in [Choose an Automatic Execution Method](/en/getting-started/choose-execution-method). If the meaning of a feature is unclear, return to [Roles of the Components](/en/getting-started/studio-components).
+
+## Installation, management, and operations owner: Maintain a usable state
+
+People responsible for management first check **which organization, Project, and App they manage and to what scope**. Do not assume that the title administrator alone lets you operate every resource.
+
+| Work you handle | Recommended reading order |
+|---|---|
+| Install a new App from Marketplace | [Understand Organization, Project, and App Permissions](/en/operations/understand-org-project-app-permissions) → [Choose an App on the Marketplace](/en/use/choose-marketplace-app) → [Install an App from the Marketplace](/en/use/install-marketplace-app) → [Complete the Initial Setup of an App](/en/use/complete-app-setup) |
+| Manage members and connections | [Understand Organization, Project, and App Permissions](/en/operations/understand-org-project-app-permissions) → [Manage Project and App Members](/en/operations/manage-project-and-app-members) → [Choose Between Personal Connections, Shared Connections, and Secrets](/en/operations/choose-personal-shared-connections-and-secrets) |
+| Hand over scheduled runs | [Change, Stop, and Hand Over Scheduled Runs](/en/operations/change-stop-handover-scheduled-runs) → [Configure Run Result Notifications](/en/operations/configure-run-result-notifications) |
+| Respond to an installed App update | [Check What Changed in an App Update and What to Reconfigure](/en/use/check-app-updates) → [Handle Expired Connections and Owner Changes](/en/operations/handle-expired-connections-and-owner-changes), as needed |
+
+Read installation and update checks separately from authentication and member settings. Also avoid confusing management of shared connections with work where a user connects their own external account.
+
+## Developer: Implement screens and processing with code
+
+People who handle Page code, SDKs, CLIs, and APIs should not start with a method list. First check the development method and execution environment assumptions.
+
+1. Choose a development method in [Choose Between the Web UI, AI Assistance, SDK, CLI, and API](/en/development/choose-dev-path).
+2. Check execution location and authentication in [Execution Modes, Authentication, and Supported Scope](/en/development/execution-modes-and-auth).
+3. Align the target environment in [Development Environment, Versions, and Compatibility](/en/development/dev-environment-and-versions).
+4. Proceed to the feature you will implement among Page development, SDK guides, and CLI and API references.
+
+If the person writing code differs from the person managing API keys, permissions, and connections, check the required setup with the management owner. Being able to read developer articles is different from having permission to operate target data and settings.
+
+## People who distribute: Deliver an App you created
+
+People delivering a completed configuration as an App start with [Design App Distribution from a Project](/en/distribution/design-app-distribution-from-project). Then use [Constraints on Distribution Scope, Dependencies, and Authentication Settings](/en/distribution/distribution-scope-dependencies-auth) to check what to distribute and what to configure in the installing organization.
+
+Next, proceed to the distribution method you handle.
+
+- **Creator installs within the organization**: [Self-Install in Your Organization as the Creator](/en/distribution/self-install-in-organization)
+- **Apply for Marketplace listing**: [Submit to the Marketplace](/en/distribution/submit-to-marketplace)
+
+**Starting to use an App in the installing organization and delivering an App from the distribution side are separate jobs.** For the former, read mainly about using Studio and management and operations; for the latter, read mainly about App publishing and distribution.
+
+## When you want to learn or need help
+
+### When you want to learn by doing
+
+If you are building for the first time, start with [Your First Project and Agent](/en/labs/first-project-and-agent). To try a full business application, choose [A Task Management App](/en/labs/task-management-app); to develop a Page with code, choose [Develop a Page with the SDK and CLI](/en/labs/develop-page-with-sdk-cli).
+
+For running training or workshops, or finding tips by goal, see the following articles.
+
+- To run training or a workshop: [Running a Workshop](/en/labs/run-workshop)
+- To find tips by goal: [Index of Tips by Goal](/en/labs/tips-index-by-goal)
+
+Hands-on materials teach the sequence of exercises. When expanding them to actual work, also check the settings, permissions, and limits of the features you use.
+
+### When something does not work or is not displayed
+
+Regardless of role, you can find an article based on the symptom.
+
+- Not displayed or unable to join: [Something Is Not Visible or You Cannot Join](/en/troubleshooting/not-visible-cannot-join)
+- Blocked by permissions or authentication: [Permission and Authentication Errors](/en/troubleshooting/permission-and-auth-errors)
+- App installation or setup does not complete: [App Installation, Initial Setup, or Update Fails](/en/troubleshooting/app-install-setup-update-failures)
+- Want to organize information needed for an inquiry: [Collect the Information Needed for an Inquiry](/en/troubleshooting/collect-info-for-support)
+
+## When you have multiple roles
+
+Choose articles not by job title, but by **the work you are doing now**. For example, if a business representative creates an Agent themselves, they read in the "Creator" order; after completion, they move to the "User" articles for daily use. When sharing with a team, check "Installation, management, and operations" as needed.
+
+If you have not yet decided your role or target, review the overall picture in [What Is Studio?](/en/getting-started/studio-overview) and organize the resource you will use in [How Studio Workspace, Project, App, and Marketplace Relate](/en/getting-started/studio-concepts).
+
+To proceed to checking accounts and basic screens, see the next article, [Prerequisites and Basic Screens](/en/getting-started/getting-started-and-navigation).

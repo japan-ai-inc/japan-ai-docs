@@ -1,1 +1,10 @@
 .DS_Store
+node_modules/
+site/package-lock.json
+site/.next/
+site/.source/
+site/out/
+.vercel/
+.env
+.env*.local
+*.tsbuildinfo

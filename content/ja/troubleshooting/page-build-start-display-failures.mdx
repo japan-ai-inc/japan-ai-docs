@@ -1,0 +1,82 @@
+---
+title: "Pageのビルド・起動・表示に失敗する"
+description: "PageのZIPが登録できない、登録後に起動しない・白い画面になる、深いURLで404になる、認証を繰り返す、またはSecretを使う処理が失敗する場合は、失敗した段階を分けて確認します。Pageはソース一式をZIPでアップロードします。アップロード後、StudioでホストされたPageの実行環境（Page実行環境）がロックファイルに応じてBun／No..."
+---
+
+PageのZIPが登録できない、登録後に起動しない・白い画面になる、深いURLで404になる、認証を繰り返す、またはSecretを使う処理が失敗する場合は、失敗した段階を分けて確認します。Pageは**ソース一式**をZIPでアップロードします。アップロード後、StudioでホストされたPageの実行環境（Page実行環境）がロックファイルに応じてBun／Node.js／静的配信を選び、installと`build`を実行してから起動します。アップロード、ビルド、アクセス、画面表示、業務操作を別々に確認してください。
+
+## 要点：Pageがビルド・起動される仕組み
+
+| 項目 | 決まり |
+|---|---|
+| ZIPに入れるもの | ビルド済みの成果物ではなくソース一式。ルートに`package.json`とロックファイル、静的なPageなら`index.html`を置きます。 |
+| 拒否されるZIP | Next.jsのビルド成果物をアップロードしたもの、ルートに`package.json`も`index.html`もないもの |
+| ビルド | ロックファイルに応じてBun／Node.js／静的配信が選ばれ、Node.js／Bunのプロジェクトではinstallと`package.json`の`build`が実行されます。 |
+| 表示までの時間 | 初回表示まで数分（最大15分）かかることがあります。その間はビルド中の画面、失敗時はビルド失敗の画面が表示されます。 |
+| サーバー処理 | `process.env.PORT`で待ち受けます。SSRの最初の応答には約60秒の制限があります。 |
+
+## 関連記事
+
+- [Pageのビルド・起動・更新](/development/page-build-start-update)
+- [Pageの仕様・制限](/build/page-specs-and-limits)
+- [Pageのソース構成とランタイム](/development/page-source-structure-and-runtime)
+- [Pageをローカル確認してデプロイする](/development/local-preview-and-deploy-page)
+- [Pageの画面遷移・ディープリンク](/development/page-navigation-and-deep-links)
+- [Pageのサーバー処理・環境変数・Secret参照](/development/page-server-env-and-secrets)
+- [画面からPageを登録・公開する](/build/register-and-publish-pages)
+- [Pageのバージョンを管理する](/build/manage-page-versions)
+
+## まず確認すること
+
+- 対象の組織・Project・Page、操作したZIP名、現在「適用中」のバージョン、発生日時を記録します。最新番号の版と適用中の版は一致するとは限りません。
+- ローカルでinstallと`build`が成功し、ビルド結果で初期表示、アセット読み込み、今回変更した代表操作と結果を確認します。開発サーバーで動くことだけでは不十分です。
+- ZIPを展開して、ルートに`package.json`とロックファイル（静的なPageでは`index.html`）があることを確認します。単一の親フォルダーは取り除かれますが、`dist`や`build`などのビルド出力フォルダーをZIPの最上位に置くと除外されます。
+- Pageを開けること、認証できること、データ操作・外部連携が成功することを別の確認項目にします。原因未確定のまま、アップロード・復元・業務処理を連続して実行しません。
+
+> ブラウザへ配信されるHTML、JavaScript、設定、ソースマップ、ログには、APIキー、Cookie、トークン、Project Secretの実値を含めないでください。値を隠した変数名や難読化は保護になりません。
+
+## 症状別の切り分け
+
+| 症状・表示されるメッセージ | 主な原因 | 確認・対処 | 詳しい記事 |
+|---|---|---|---|
+| 「ページをアップロードする権限がありません」 | PageまたはProjectを更新する権限がない | 正しい組織・Project・対象Pageを確認し、管理担当者へ必要な権限を確認します。操作を表示させる目的で公開設定を変更しません。 | [画面からPageを登録・公開する](/build/register-and-publish-pages)、[Pageのビルド・起動・更新](/development/page-build-start-update) |
+| 「ZIPファイルに有効なファイルが含まれていません。」 | ZIPが完全に空 | ソース一式を入れてZIPを作り直します。 | [Pageの仕様・制限](/build/page-specs-and-limits) |
+| 「ZIPファイルの構造が正しくありません」、またはZIPが受け付けられない | ファイルがすべて除外対象のフォルダー（`node_modules`、最上位の`dist`・`build`など）にある、パスに現在・親ディレクトリ要素がある、ルートに`package.json`も`index.html`もない、Next.jsのビルド成果物をアップロードした、上限超過 | ZIPを展開し、ソースがZIPの最上位（または単一の親フォルダーの直下）にあり、ルートに`package.json`とロックファイル、または`index.html`があることを確認します。上限は[Pageの仕様・制限](/build/page-specs-and-limits)で確認します。 | [Pageの仕様・制限](/build/page-specs-and-limits)、[Pageのソース構成とランタイム](/development/page-source-structure-and-runtime) |
+| 「アップロードに失敗しました。再度お試しください。」または「別のアップロードが進行中です。しばらくしてから再度お試しください。」 | 通信・登録処理の失敗、同じPageの処理中、対象やZIPの問題 | 直ちに再試行せず、対象Page、ZIP名、表示メッセージを記録します。時間を置いて「バージョン履歴」の「適用中」と実際のPageを確認してから、必要な1回だけ再試行します。 | [画面からPageを登録・公開する](/build/register-and-publish-pages)、[Pageのバージョンを管理する](/build/manage-page-versions) |
+| 「バージョンの切り替えに失敗しました」、または想定した版が「適用中」にならない | 版の切り替えの未完了、対象Pageの取り違え、処理中。なお、このメッセージはアップロード直後には表示されません | 「バージョン履歴」で意図した版が「適用中」か、日時・名前・アップロードした人を確認します。問題の原因が不明な間は、さらにアップロードや復元を重ねません。 | [Pageのビルド・起動・更新](/development/page-build-start-update)、[Pageのバージョンを管理する](/build/manage-page-versions) |
+| Pageを開くとビルド中の画面が表示される | アップロード後のinstall・`build`の実行中。初回表示まで最大15分かかることがある | 15分程度待ってから開き直します。その間に同じ更新を重ねません。15分を過ぎてもビルド中のままなら、次の行と同じ確認を行います。 | [Pageのビルド・起動・更新](/development/page-build-start-update) |
+| ビルド失敗の画面が表示される、または15分を過ぎてもビルド中のまま | installまたは`build`の失敗。ロックファイルの不足・不整合、`package.json`の`build`スクリプトの誤り、ローカル環境だけにある依存 | ローカルで、ZIPに入れたソースだけからinstallと`build`が成功するか確認します。修正したソースを新しいバージョンとしてアップロードします。 | [Pageのビルド・起動・更新](/development/page-build-start-update)、[Pageのソース構成とランタイム](/development/page-source-structure-and-runtime) |
+| サーバーとして動くPageが起動しない、最初の表示がタイムアウトする | サーバーが`process.env.PORT`で待ち受けていない、SSRの最初の応答が約60秒の制限を超えた、予約キー（`PORT`、`NODE_ENV`、`PRS_*`など）を環境変数として使おうとしている、プラットフォームが使用するパス（`/api/v1/*`、`/api/storage`など）と衝突している | 待ち受けポートを`process.env.PORT`から読み、最初の応答を軽くします。予約キーとプラットフォームのパスを使わない構成にします。 | [Pageのサーバー処理・環境変数・Secret参照](/development/page-server-env-and-secrets)、[Pageの仕様・制限](/build/page-specs-and-limits) |
+| CLIでデプロイしたら更新ではなく新しいPageが作成された（IDとURLが変わった） | `--page-id`なしで`./dist`などのビルド出力フォルダーをデプロイし、Page IDを保存した`.jai-studio/page.json`が再ビルドで消えていた | 更新用のスクリプトでは常に`--page-id`を指定します。不要になった新しいPageの扱いは管理担当者と相談します。 | [Pageをローカル確認してデプロイする](/development/local-preview-and-deploy-page) |
+| 登録は成功したが白い画面、アセット読込失敗、更新後に古い表示 | 配布物のパス、必要ファイルの欠落、開発サーバー固有の変換・プロキシ・環境変数への依存 | ブラウザのネットワーク表示で失敗したURLとContent-Typeを確認します。新しいZIPにソース一式を入れ、アセットの参照がPage起点からの相対パスで解決できるか確認します。新しいZIPに含まれない旧ファイルは残りません。 | [Pageのソース構成とランタイム](/development/page-source-structure-and-runtime)、[Pageをローカル確認してデプロイする](/development/local-preview-and-deploy-page) |
+| 深いURLの直接アクセス・再読み込みで404または白い画面 | Node.js／Bunのサーバーとして動くPageでは、深いパスへの応答は自分のサーバーのルーティングで決まる（静的なPageにはSPAフォールバックがあり、`<base href>`も自動で挿入される）。ビルドツールのベースパスの誤り、`/app/...`を組み立てた公開URL | Page起点からの遷移だけでなく、深いURLを別タブで開く、再読み込みする、サインイン後に戻る試験を行います。「サインイン任意」「匿名アクセス」の利用者には、「アクセス設定」に表示される`/p/{token}`形式の公開URLを使い、`/app/...`を組み立てません。 | [Pageの画面遷移・ディープリンク](/development/page-navigation-and-deep-links) |
+| Pageを開くと認証画面に戻る／401を繰り返す | アクセスモード、Pageセッション、利用者の権限、外部顧客認証の設定が一致しない | 「アクセス設定」と想定利用者を確認し、正しい入口から開き直します。ブラウザのPage相対APIでProject APIキー、`Authorization`、Cookieを足して回避せず、401を無条件に再送しません。 | [Hosted Pageの認証・API経路](/page-runtime/hosted-page-auth-and-api-routes)、[Pageの画面遷移・ディープリンク](/development/page-navigation-and-deep-links) |
+| Secretを使う処理だけ失敗する、または必要な値がない | 対象ProjectにSecretがない、参照形式・環境変数名が不正、ブラウザ公開用の変数名を使っている、ブラウザだけで動く処理から使おうとしている。App導入・更新後にProject Secretの設定が必要な場合もある | 実値をZIPや`.env`へ書かず、「プロジェクトシークレット」に対象Project用の値があることを確認します。ルートの`.env`では`${secret:Secret名}`を参照し、`NEXT_PUBLIC_`、`VITE_`、`REACT_APP_`、`PUBLIC_`で始まる左辺には使いません。Appの場合は、導入先Projectの設定担当・必要なSecret名を確認します。 | [Pageのサーバー処理・環境変数・Secret参照](/development/page-server-env-and-secrets) |
+
+## 段階別フロー
+
+1. **ローカルのビルド段階**：ZIPに入れるソースだけからinstallと`build`を実行し、開発サーバーではなくビルド結果で初期表示・画面遷移・代表操作を確認します。Studioでも、ロックファイルに応じたランタイムでinstallと`build`が実行されます。
+2. **ZIPの登録段階**：ZIPを展開し、ルートに`package.json`とロックファイル（静的なPageでは`index.html`）があることを確認します。単一の親フォルダーは取り除かれますが、`node_modules`、`.git`などや最上位の`dist`、`build`などは登録対象から除外されます。画面の上限・構造エラーを先に解消します。
+3. **ビルド段階**：アップロード後、Page実行環境がinstallと`build`を実行します。Pageを開くと、ビルド中はビルド中の画面、失敗時はビルド失敗の画面が表示されます。初回表示まで最大15分かかることがあります。
+4. **版の適用段階**：「アップロードが完了しました。」だけでは稼働確認になりません。「バージョン履歴」の「適用中」と、実際に開いたPageを照合します。
+5. **起動・表示段階**：利用者と同じ入口・アクセスモードで開き、HTML、JavaScript、CSS、画像を読み込めることを確認します。サーバーとして動くPageは`process.env.PORT`で待ち受け、最初の応答を約60秒以内に返す必要があります。失敗した要求とURLを記録します。
+6. **認証・業務処理段階**：サインイン状態と未サインイン状態、必要なら外部顧客認証後の状態で試験します。データ更新・送信は、処理済みか不明なときに再実行しません。
+
+## よくある誤解
+
+- **ビルド済みの成果物（`dist`など）をZIPにすればよい**：逆です。Studioはアップロードされたソースに対してinstallと`build`を実行します。最上位の`dist`や`build`は除外され、Next.jsのビルド成果物は拒否されます。ソース一式をZIPにします。
+- **画面が一度開けば公開完了である**：利用者のアクセス条件、深いURL、認証復帰、データ取得・更新・外部送信は別途確認が必要です。
+- **公開URLを共有すれば認証・権限エラーを解消できる**：公開URLは入口であり、Page内のデータ操作やAPIの権限を増やしません。アクセス設定を緩める前に、表示情報と操作を確認します。
+- **Secretをクライアント環境変数に入れればよい**：ブラウザへ届く値はSecretではありません。外部APIなど秘密値を使う処理は、Pageのサーバー処理だけで扱います。
+
+## 管理者・サポートに相談する前に
+
+[問い合わせに必要な情報を集める](/troubleshooting/collect-info-for-support)を参照し、組織・Project・Page名、Page ID（PageのURLで確認します）、適用中の版、ZIPのファイル一覧とサイズ、アクセスモード、失敗段階（ビルド中・ビルド失敗の画面が出たかを含む）、発生日時、表示メッセージ、失敗した要求のURLとHTTP状態、再現手順、試した対処をまとめます。APIキー、Cookie、認証ヘッダー、Secret値、トークン、個人情報をZIP、ログ、スクリーンショット、問い合わせに含めません。
+
+## 次に読む記事
+
+- [Pageのビルド・起動・更新](/development/page-build-start-update)
+- [Pageの仕様・制限](/build/page-specs-and-limits)
+- [Pageのソース構成とランタイム](/development/page-source-structure-and-runtime)
+- [Pageの画面遷移・ディープリンク](/development/page-navigation-and-deep-links)
+- [Pageのサーバー処理・環境変数・Secret参照](/development/page-server-env-and-secrets)
