@@ -15,6 +15,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+#nd-subnav a {
+  white-space: nowrap;
+}
+
 :focus-visible {
   outline: 2px solid var(--jai-red);
   outline-offset: 2px;

@@ -2,6 +2,7 @@ import { i18n } from '@/lib/i18n';
 import { uiTranslations } from 'fumadocs-ui/i18n';
 import { openapiTranslations } from 'fumadocs-openapi/i18n';
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
+import type { SidebarTab } from 'fumadocs-ui/utils/get-sidebar-tabs';
 
 export const translations = i18n
   .translations()
@@ -52,6 +53,24 @@ function BrandLogo() {
   );
 }
 
+export function domainTabs(locale: string): SidebarTab[] {
+  const prefix = locale === 'en' ? '/en' : '';
+  const homeUrl = locale === 'en' ? '/en' : '/';
+  return [
+    {
+      title: locale === 'ja' ? 'ホーム' : 'Home',
+      url: homeUrl,
+      urls: new Set([homeUrl]),
+    },
+    { title: 'Platform', url: `${prefix}/platform` },
+    { title: 'Agent', url: `${prefix}/agent` },
+    { title: 'Workflow & Tasks', url: `${prefix}/automation` },
+    { title: 'Studio', url: `${prefix}/studio` },
+    { title: 'Speech', url: `${prefix}/speech` },
+    { title: 'Developers', url: `${prefix}/developers` },
+  ];
+}
+
 export function baseOptions(locale: string): BaseLayoutProps {
   const prefix = locale === 'en' ? '/en' : '';
   return {
@@ -62,22 +81,12 @@ export function baseOptions(locale: string): BaseLayoutProps {
     },
     links: [
       {
-        text: locale === 'ja' ? 'API リファレンス' : 'API Reference',
+        text: 'API',
         url: `${prefix}/developers/reference`,
       },
       {
-        text: 'Docs MCP',
+        text: 'MCP',
         url: `${prefix}/developers/mcp-and-ai`,
-      },
-      {
-        text: 'llms.txt',
-        url: '/llms.txt',
-        external: true,
-      },
-      {
-        text: 'Engineering',
-        url: 'https://engineering.japan-ai.co.jp/',
-        external: true,
       },
     ],
   };
