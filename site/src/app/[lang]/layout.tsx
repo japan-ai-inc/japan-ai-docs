@@ -6,7 +6,7 @@ import { DocsLayout } from 'fumadocs-ui/layouts/notebook';
 import { i18nProvider } from 'fumadocs-ui/i18n';
 import { Analytics } from '@vercel/analytics/next';
 import { i18n } from '@/lib/i18n';
-import { baseOptions, translations } from '@/lib/layout.shared';
+import { baseOptions, domainTabs, translations } from '@/lib/layout.shared';
 import { source } from '@/lib/source';
 import '../globals.css';
 
@@ -87,6 +87,7 @@ export default async function LangLayout({
             {...options}
             nav={{ ...options.nav, mode: 'top' }}
             tabMode="navbar"
+            tabs={domainTabs(lang)}
             tree={source.getPageTree(lang)}
           >
             {children}
