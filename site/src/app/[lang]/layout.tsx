@@ -1,20 +1,23 @@
 import type { Metadata } from 'next';
 import { Noto_Sans_JP, Roboto_Mono } from 'next/font/google';
 import { notFound } from 'next/navigation';
-import { Analytics } from '@vercel/analytics/next';
 import { RootProvider } from 'fumadocs-ui/provider/next';
+import { DocsLayout } from 'fumadocs-ui/layouts/notebook';
 import { i18nProvider } from 'fumadocs-ui/i18n';
-import { DocsLayout } from 'fumadocs-ui/layouts/docs';
+import { Analytics } from '@vercel/analytics/next';
 import { i18n } from '@/lib/i18n';
 import { baseOptions, translations } from '@/lib/layout.shared';
 import { source } from '@/lib/source';
 import '../globals.css';
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://docs.japan-ai.co.jp';
+
 const notoSans = Noto_Sans_JP({
+  subsets: ['latin'],
   weight: ['400', '500', '700'],
   variable: '--font-noto-sans-jp',
   display: 'swap',
-  preload: false,
 });
 
 const robotoMono = Roboto_Mono({
@@ -24,27 +27,37 @@ const robotoMono = Roboto_Mono({
   display: 'swap',
 });
 
-export function generateStaticParams() {
-  return i18n.languages.map((lang) => ({ lang }));
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://docs.japan-ai.co.jp';
-  const isJa = lang !== 'en';
+  const isJa = lang === 'ja';
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(SITE_URL),
     title: {
-      default: isJa ? 'JAPAN AI ドキュメント' : 'JAPAN AI Documentation',
-      template: isJa ? '%s | JAPAN AI Docs' : '%s | JAPAN AI Docs',
+      template: '%s | JAPAN AI Docs',
+      default: isJa
+        ? 'JAPAN AI Docs — 公式ドキュメント'
+        : 'JAPAN AI Docs — Official Documentation',
     },
     description: isJa
       ? 'JAPAN AI プラットフォーム公式ドキュメント（Platform・Agent・Workflow & Tasks・Studio・Speech・Developers）。'
       : 'Official documentation for JAPAN AI — Platform, Agent, Workflow & Tasks, Studio, Speech, and Developers.',
+    openGraph: {
+      siteName: 'JAPAN AI Docs',
+      locale: isJa ? 'ja_JP' : 'en_US',
+      alternateLocale: isJa ? ['en_US'] : ['ja_JP'],
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
   };
 }
 
@@ -60,6 +73,8 @@ export default async function LangLayout({
     notFound();
   }
 
+  const options = baseOptions(lang);
+
   return (
     <html
       lang={lang}
@@ -69,8 +84,9 @@ export default async function LangLayout({
       <body className="flex min-h-screen flex-col">
         <RootProvider i18n={i18nProvider(translations, lang)}>
           <DocsLayout
-            {...baseOptions(lang)}
-            tabMode="top"
+            {...options}
+            nav={{ ...options.nav, mode: 'top' }}
+            tabMode="navbar"
             tree={source.getPageTree(lang)}
           >
             {children}
