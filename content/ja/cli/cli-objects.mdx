@@ -1,0 +1,186 @@
+---
+title: "CLI Objects"
+description: "jai-studio objectsは、Object、フィールド、レコードをCLIから操作します。成功時の標準出力はJSONです。制約はObjectの仕様・制限、SDK操作はSDK Objectsを確認してください。"
+---
+
+`jai-studio objects`は、Object、フィールド、レコードをCLIから操作します。成功時の標準出力はJSONです。制約は[Objectの仕様・制限](/build/object-specs-and-limits)、SDK操作は[SDK Objects](/development/sdk-objects)を確認してください。
+
+## 関連記事
+
+- [SDK Objects](/development/sdk-objects)
+- [Objectの仕様・制限](/build/object-specs-and-limits)
+- [CLIの設定・プロファイル](/cli/cli-config-and-profiles)
+
+## 始める前に
+
+SDK **0.11.0** のCLIを対象にします。Node.jsは22以上を使い、接続情報は「フラグ ＞ 環境変数 ＞ 選択したプロファイル」の順に解決されます。
+
+`<objectId>`には**ObjectのID（UUID）**を指定します。`contacts`のようなObject名を渡すと400になります。IDは`objects list`の結果から取得します。
+
+```text
+jai-studio --profile <name> objects list --limit 50 --pretty
+```
+
+以下の`<...>`を含む表記は**置換が必要な構文表記**です。角括弧を含めてそのままシェルへ貼り付けず、実際の値に置き換えてください。
+
+共通フラグは`--profile <name>`、`--env <env>`、`--key <key>`、`--pretty`、`--debug`です。`--env`には`production`またはHTTP/HTTPS URLを指定できます。`--pretty`はJSONを整形し、`--debug`は詳細な応答をエラー出力へ表示します。`--json`フラグはなく、成功時の出力はJSONです。APIの失敗時は標準エラーにJSON、使い方の誤りではテキストが出ます。
+
+> Project APIキーは秘密情報です。`--key`の実値をシェル履歴、CIログ、共有記録に残さないでください。
+
+## 1. Object定義を操作する
+
+| コマンド | 位置引数 | フラグ（必須／既定値） | 必要スコープ | 内容 |
+|---|---|---|---|---|
+| `list` | なし | `--cursor <cursor>`、`--limit <n>`（任意） | `object:read` | Objectをページ取得します。 |
+| `get` | `<objectId>`（必須） | なし | `object:read` | 1件の定義を取得します。 |
+| `create` | なし | `--name <name>`（必須）、`--display-name <name>`、`--description <desc>` | `object:write` | Objectを作成します。 |
+| `update` | `<objectId>`（必須） | `--name <name>`、`--display-name <name>`、`--description <desc>`（すべて任意） | `object:write` | 指定した定義項目を更新します。 |
+| `delete` | `<objectId>`（必須） | なし | `object:delete` | Objectを削除します。 |
+
+```text
+jai-studio objects list [--cursor <cursor>] [--limit <n>]
+jai-studio objects get <objectId>
+jai-studio objects create --name <name> [--display-name <name>] [--description <desc>]
+jai-studio objects update <objectId> [--name <name>] [--display-name <name>] [--description <desc>]
+jai-studio objects delete <objectId>
+```
+
+```bash
+jai-studio objects create --name contacts --display-name '取引先担当者'
+jai-studio objects update <objectId> --description '営業連絡先'
+```
+
+`--limit`は安全な整数として解析されます。取得結果の`cursor`と`hasNextPage`を確認し、次ページには返されたカーソルを渡します。削除前には、影響を[Objectの仕様・制限](/build/object-specs-and-limits)で確認してください。
+
+## 2. フィールド定義を操作する
+
+| コマンド | 位置引数 | フラグ（必須／既定値） | 必要スコープ | 内容 |
+|---|---|---|---|---|
+| `fields list` | `<objectId>`（必須） | なし | `object:read` | フィールド一覧を取得します。 |
+| `fields create` | `<objectId>`（必須） | `--data <json>`（必須） | `object:write` | JSONでフィールドを作成します。 |
+| `fields update` | `<objectId> <fieldId>`（必須） | `--data <json>`（必須） | `object:write` | JSONで指定項目を更新します。 |
+| `fields delete` | `<objectId> <fieldId>`（必須） | なし | `object:delete` | フィールドを削除します。 |
+
+```text
+jai-studio objects fields list <objectId>
+jai-studio objects fields create <objectId> --data <json>
+jai-studio objects fields update <objectId> <fieldId> --data <json>
+jai-studio objects fields delete <objectId> <fieldId>
+```
+
+`fields create`のJSONには`fieldName`、`displayName`、`dataType`、`fieldNum`が必要です。JSONの外側はシェルで引用し、内部のキーと文字列は二重引用符にします。
+
+```bash
+jai-studio objects fields create <objectId> --data '{"fieldName":"email","displayName":"メール","dataType":"text","fieldNum":1}'
+```
+
+`dataType`の`email`は`text`の別名にすぎません。
+
+> フィールドの型・制約と既存値の整合性を確認します。削除前に[Objectの仕様・制限](/build/object-specs-and-limits)を確認してください。
+
+## 3. レコードを作成・取得・更新・削除する
+
+| コマンド | 位置引数 | フラグ（必須／既定値） | 必要スコープ | 内容 |
+|---|---|---|---|---|
+| `records list` | `<objectId>`（必須） | `--cursor <cursor>`、`--limit <n>`（任意） | `object:read` | レコードをページ取得します。 |
+| `records get` | `<objectId> <recordId>`（必須） | なし | `object:read` | 1件を取得します。 |
+| `records create` | `<objectId>`（必須） | `--data <json>`（必須） | `object:write` | JSONレコードを作成します。 |
+| `records update` | `<objectId> <recordId>`（必須） | `--data <json>`（必須） | `object:write` | レコードのデータ全体を置換します。 |
+| `records delete` | `<objectId> <recordId>`（必須） | なし | `object:delete` | レコードを削除します。 |
+
+```text
+jai-studio objects records list <objectId> [--cursor <cursor>] [--limit <n>]
+jai-studio objects records get <objectId> <recordId>
+jai-studio objects records create <objectId> --data <json>
+jai-studio objects records update <objectId> <recordId> --data <json>
+jai-studio objects records delete <objectId> <recordId>
+```
+
+```bash
+jai-studio objects records create <objectId> --data '{"name":"山田花子","email":"hanako@example.example"}'
+jai-studio objects records update <objectId> <recordId> --data '{"name":"山田花子","email":"hanako@example.example","company":"JAPAN AI"}'
+```
+
+`update`は部分更新ではなく完全置換です。残す通常フィールドも含めた完全なJSONを渡してください。`--data`はJSONとして解釈され、定義との整合性はサービスで判定されます。
+
+## 4. 検索・並び順・ページングを指定する
+
+| コマンド | 位置引数 | フラグ（必須／既定値） | 必要スコープ | 内容 |
+|---|---|---|---|---|
+| `records search` | `<objectId>`（必須） | `--filter <filter>`、`--sort <sort>`、`--cursor <cursor>`、`--limit <n>`（すべて任意） | `object:read` | 条件、並び順、カーソルで検索します。 |
+
+```text
+jai-studio objects records search <objectId> [--filter <field:operator:value>] [--sort <field:direction>] [--cursor <cursor>] [--limit <n>]
+```
+
+`--filter`はJSONではなく`field:operator:value`形式で、繰返し指定できます。値にコロンがあっても2つ目以降は値です。
+
+> **CLIの`--filter`は値をすべて文字列として送り、型変換を行いません。** このため、使える組合せが限られます。
+
+| 条件 | CLIの`--filter` |
+|---|---|
+| テキストのフィールドを文字列の値で比べる（`eq`、`ne`、`contains`、`startswith`、`endswith`など） | 使えます。 |
+| 値を取らない`isnull`、`isnotnull` | 使えます（値は省略します）。 |
+| 数値・真偽値のフィールドとの比較（`eq`、`gt`、`gte`、`lt`、`lte`など） | 失敗します。値が文字列として送られるためです。 |
+| `in`、`notin`、`between`、`jsoncontains` | 必ず失敗します。 |
+| 値を省略した`exists` | 拒否されます。 |
+
+数値・真偽値・配列・JSONを使う型つきの絞り込みは、[SDK Objects](/development/sdk-objects)の`search()`で値を正しい型で渡すか、[Objects API](/api/objects-api)の検索を使います。
+
+`--sort`は`field:direction`形式で繰返し指定でき、方向は`asc`、`desc`、`ascending`、`descending`です。方向を省略できます。
+
+```bash
+jai-studio objects records search <objectId> --filter 'company:contains:AI' --filter 'email:isnotnull' --sort 'name:asc' --limit 50
+```
+
+> 一覧・検索の次ページでは、同じ条件と並び順を保ち、直前の応答の`cursor`を渡します。CLIには`--offset`、`--include-deleted`は定義されていません。
+
+## 5. レコードアクセスルールを操作する
+
+SDK 0.11.0では、Studioのアクセスルールに対応する`objects rules`を使えます。`object:policy`スコープと、キー作成者の対象Objectポリシー権限が必要です。作成・削除はObjectへの書込み権限も必要です。
+
+```text
+jai-studio objects rules list <objectId>
+jai-studio objects rules create <objectId> --file ./rule.json
+jai-studio objects rules delete <objectId> <ruleGroupId>
+```
+
+| コマンド | 必要スコープ |
+|---|---|
+| `rules list` | `object:read`、`object:policy` |
+| `rules create` | `object:write`、`object:policy` |
+| `rules delete` | `object:write`、`object:policy` |
+
+`create`の`--file`にはルールJSONを渡します。既存ルールを先に一覧し、優先順位と削除時のアクセス影響を確認します。失敗時に表示される`code`、`params`を記録し、部分的な変更の可能性がある場合は推測で再実行せず一覧を取り直します。CLIには`bulkDelete`、`includeCount`、比較更新用のフラグはありません。大量削除、件数集計の省略、`revision`を使う競合保護には[SDK Objects](/development/sdk-objects)のSDK、または[Objects API](/api/objects-api)の一括削除（`DELETE …/records/bulk`）を使います。
+
+## revisionと競合の扱い
+
+SDKのレコード応答には`revision`が含まれる場合があり、SDKでは`expectedRevision`による比較更新・削除を指定できます。このCLIの`records update`と`records delete`には対応フラグがないため、比較更新や競合時の自動再試行はできません。同時更新が問題になる処理は、最新値を再取得するか、[SDK Objects](/development/sdk-objects)のSDK手順で`revision`と`expectedRevision`を扱ってください。
+
+## うまくいかない場合
+
+| 状況 | 対応 |
+|---|---|
+| JSONとして読めない | シェルの引用符、二重引用符、カンマを確認します。 |
+| フィールド作成で必須キーのエラー | 必須の4キーと`fieldNum`を確認します。 |
+| 検索条件が無効、または数値・真偽値の条件で失敗する | `field:operator:value`、演算子、並び順を確認します。CLIは値を文字列で送るため、型つきの条件はSDKまたはAPIを使います。 |
+| `<objectId>`で400になる | Object名ではなく、`objects list`で取得したObjectのID（UUID）を指定します。 |
+| 更新後に値が消えた | 完全なレコードを渡したか確認し、最新値を取得します。 |
+| エラー詳細が必要 | 検証環境でのみ`--debug`を使い、キーは記録しません。 |
+
+## チェックリスト
+
+- [ ] 接続先と対象Projectを確認した
+- [ ] APIキーを履歴・ログ・ソース管理に残していない
+- [ ] `--data`を有効なJSONとして引用した
+- [ ] 更新には完全なレコードを渡した
+- [ ] 検索の次ページでは同じ条件・並び順・カーソルを使った
+- [ ] 競合保護が必要なら[SDK Objects](/development/sdk-objects)のSDK方式を検討した
+- [ ] 削除前に[Objectの仕様・制限](/build/object-specs-and-limits)の影響を確認した
+
+## 次に読む記事
+
+- [SDK Objects](/development/sdk-objects)
+- [Objectの仕様・制限](/build/object-specs-and-limits)
+- [CLIの設定・プロファイル](/cli/cli-config-and-profiles)
+- [Project APIキーを管理する](/operations/manage-project-api-keys)

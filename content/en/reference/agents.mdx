@@ -1,0 +1,259 @@
+---
+title: Agents
+full: true
+_openapi:
+  preload:
+    - public-api
+  toc:
+    - depth: 2
+      title: List agents
+      url: '#list-agents'
+    - depth: 2
+      title: Create a project agent from a definition
+      url: '#create-a-project-agent-from-a-definition'
+    - depth: 2
+      title: Get room messages
+      url: '#get-room-messages'
+    - depth: 2
+      title: List room canvas artifacts
+      url: '#list-room-canvas-artifacts'
+    - depth: 2
+      title: Get a room canvas artifact
+      url: '#get-a-room-canvas-artifact'
+    - depth: 2
+      title: Write a deck into a room canvas
+      url: '#write-a-deck-into-a-room-canvas'
+    - depth: 2
+      title: Get a canvas artifact by id
+      url: '#get-a-canvas-artifact-by-id'
+    - depth: 2
+      title: Publish a deck canvas
+      url: '#publish-a-deck-canvas'
+    - depth: 2
+      title: Stop publishing a deck canvas
+      url: '#stop-publishing-a-deck-canvas'
+    - depth: 2
+      title: Get agent details
+      url: '#get-agent-details'
+    - depth: 2
+      title: Update an agent's definition
+      url: '#update-an-agents-definition'
+    - depth: 2
+      title: Delete a project agent
+      url: '#delete-a-project-agent'
+    - depth: 2
+      title: List an agent's conversations
+      url: '#list-an-agents-conversations'
+    - depth: 2
+      title: Create a conversation room
+      url: '#create-a-conversation-room'
+    - depth: 2
+      title: Read an agent's definition
+      url: '#read-an-agents-definition'
+    - depth: 2
+      title: Bind a conversation flow to an agent, or unbind it
+      url: '#bind-a-conversation-flow-to-an-agent-or-unbind-it'
+    - depth: 2
+      title: Read an agent's website embed settings
+      url: '#read-an-agents-website-embed-settings'
+    - depth: 2
+      title: Change an agent's website embed settings
+      url: '#change-an-agents-website-embed-settings'
+    - depth: 2
+      title: Read an agent's conversation statistics
+      url: '#read-an-agents-conversation-statistics'
+  structuredData:
+    headings:
+      - content: List agents
+        id: list-agents
+      - content: Create a project agent from a definition
+        id: create-a-project-agent-from-a-definition
+      - content: Get room messages
+        id: get-room-messages
+      - content: List room canvas artifacts
+        id: list-room-canvas-artifacts
+      - content: Get a room canvas artifact
+        id: get-a-room-canvas-artifact
+      - content: Write a deck into a room canvas
+        id: write-a-deck-into-a-room-canvas
+      - content: Get a canvas artifact by id
+        id: get-a-canvas-artifact-by-id
+      - content: Publish a deck canvas
+        id: publish-a-deck-canvas
+      - content: Stop publishing a deck canvas
+        id: stop-publishing-a-deck-canvas
+      - content: Get agent details
+        id: get-agent-details
+      - content: Update an agent's definition
+        id: update-an-agents-definition
+      - content: Delete a project agent
+        id: delete-a-project-agent
+      - content: List an agent's conversations
+        id: list-an-agents-conversations
+      - content: Create a conversation room
+        id: create-a-conversation-room
+      - content: Read an agent's definition
+        id: read-an-agents-definition
+      - content: Bind a conversation flow to an agent, or unbind it
+        id: bind-a-conversation-flow-to-an-agent-or-unbind-it
+      - content: Read an agent's website embed settings
+        id: read-an-agents-website-embed-settings
+      - content: Change an agent's website embed settings
+        id: change-an-agents-website-embed-settings
+      - content: Read an agent's conversation statistics
+        id: read-an-agents-conversation-statistics
+    contents:
+      - content: List agents available in the project. Returns paginated results with
+          cursor-based pagination.
+        heading: list-agents
+      - content: "With `flowId`, the agent is created already bound to that conversation
+          flow in its normal slot, with the flow's tools and datasets, and needs
+          no `prompt`. The bind commits with the agent: when it is refused, no
+          agent is created. A flow is bound to at most one agent."
+        heading: create-a-project-agent-from-a-definition
+      - content: Get message history from a conversation room. Returns paginated results
+          with cursor-based pagination. A PRIVATE room is readable only by its
+          owner (a Project API key acts as its creator).
+        heading: get-room-messages
+      - content: 'List the canvas documents of a conversation room: html_slide decks,
+          text and code canvases written by agents, and canvases created from
+          files uploaded to the room. Oldest first, paginated; summaries omit
+          content, get a single artifact to read it. Access is project-scoped
+          through the room, like message history; a PRIVATE room is readable
+          only by its owner (a Project API key acts as its creator). Only
+          artifacts stamped with the room id are listed (all current writers;
+          rows from before the room id column are out of reach by design);
+          artifacts detached from their message are included.'
+        heading: list-room-canvas-artifacts
+      - content: 'Get one canvas artifact of a conversation room with its stored
+          content. `content` is returned exactly as the writing tool stored it:
+          `{ document_type, ...tool metadata, text }`. For html_slide decks
+          `text` is a JSON string holding the deck manifest (`format`,
+          `slide_count`, `slides[].html`, `assets[]`); `room://` references may
+          appear in `slides[].html` (img src) and in `assets[]` entries (URI key
+          `uri`, `source_uri` or `path` depending on the writer), and this API
+          does not resolve them to URLs. `contentHash` is `md5(content::text)`,
+          the compare-and-set token the chat app uses. Access is project-scoped
+          through the room; a PRIVATE room is readable only by its owner (a
+          Project API key acts as its creator). Only artifacts stamped with the
+          room id are found.'
+        heading: get-a-room-canvas-artifact
+      - content: "Create or replace an hslides canvas in a conversation room under an id
+          the caller chose (a UUID), so a write whose outcome is unknown can be
+          repeated. A new id creates the canvas with the room's organization and
+          share scope; an existing one has its name and text replaced, and an
+          equal repeat changes nothing. Only a signed-in user who may write the
+          room, in a room of the project created through this API.
+          `content.text` is the deck manifest as a JSON string, at most 8 MiB;
+          `room://` references are refused (400 ROOM_ASSET_REFERENCE). 409
+          codes: ROOM_IS_PUBLIC (a new canvas in a room readable without a
+          session), CANVAS_ID_IN_OTHER_ROOM, NOT_A_DECK. 413: DECK_TOO_LARGE."
+        heading: write-a-deck-into-a-room-canvas
+      - content: "Read one canvas by its id, the `<id>` of a chat app `/canvas/<id>`
+          link, as the signed-in user of a Page session; no room id and no
+          project link needed. Readable exactly when the chat app's viewer shows
+          the canvas to this user: the owner, members the canvas is shared with,
+          the organization's members for ORGANIZATION, project readers for
+          PROJECT, any signed-in user for LOGGED_IN_USERS, anyone for PUBLIC.
+          Only a canvas of the caller's organization, or a PUBLIC one. A named
+          share does not admit a reader where the organization restricts IP
+          addresses. Anything else, a deleted canvas or room included, is 404. A
+          password-protected canvas is 403 CANVAS_PASSWORD_PROTECTED. A Project
+          API key or a non-user principal is 403. The response is the
+          room-scoped get's, plus `assetUrls` for an html_slide deck: each
+          `room://` reference mapped to a signed URL valid for one hour."
+        heading: get-a-canvas-artifact-by-id
+      - content: Open an hslides canvas to anyone with its link (scope PUBLIC) or to the
+          signed-in members of its organization (scope ORGANIZATION), clearing a
+          password set in the chat app. PUBLIC is allowed only where the
+          canvas's organization allows public sharing (403
+          PUBLIC_SHARING_DISABLED); ORGANIZATION is refused in a room readable
+          without a session (409 ROOM_IS_PUBLIC). A deck whose stored content
+          references room:// assets is refused (400 ROOM_ASSET_REFERENCE), as is
+          a canvas that is not hslides (409 NOT_A_DECK). Only a signed-in user
+          who may write the room; a repeat changes nothing. Answers with the
+          canvas's publication state and link.
+        heading: publish-a-deck-canvas
+      - content: Return an hslides canvas to its room's share scope, so its link no
+          longer opens without a session. Refused with 409 ROOM_IS_PUBLIC when
+          the room itself is readable without a session; close the room in the
+          chat app. A repeat changes nothing.
+        heading: stop-publishing-a-deck-canvas
+      - content: Get detailed information about a specific agent by ID.
+        heading: get-agent-details
+      - content: 'An absent field is unchanged, an array replaces the stored list and
+          null clears the field. An empty `prompt` is unchanged; `prompt: null`
+          clears the prompt, for a conversation-flow agent only
+          (AGENT_PROMPT_REQUIRED otherwise). `enabled` applies to every agent
+          this route may edit, not only conversation-flow agents. Disabling an
+          enabled agent that is connected to a LINE Official Account or a Slack
+          workspace is refused (409 AGENT_BOUND_TO_CHANNEL).'
+        heading: update-an-agents-definition
+      - content: "Deletes an agent the project owns, with the checks Studio's delete
+          applies. The agent's website embed stops counting against the
+          organization's embed limit, and the project's default agent moves to
+          another agent if this was it. A conversation-flow agent is also
+          switched off and loses its access to custom objects; its flow is not
+          deleted. While it answers through a published (active) flow it is
+          deleted only with `force=true`, as that flow is. Conversations are
+          kept. Agents have no delete scope of their own: a key with
+          `agent:write` may delete an agent its creator may delete."
+        heading: delete-a-project-agent
+      - content: The conversations of one agent of the key's project, newest first, with
+          each one's flow state, captured answers and turn count. A private
+          conversation is listed only for the key's creator.
+        heading: list-an-agents-conversations
+      - content: Create a new conversation room for an agent. Use the returned roomId as
+          sessionId in invoke calls for multi-turn conversations.
+        heading: create-a-conversation-room
+      - content: Returns the definition fields PATCH accepts (prompt, model, tools and
+          the like), so the response can be edited and sent back. The prompt
+          buttons, the icon and the enabled state, which PATCH also accepts, are
+          read from GET /api/v1/agents/:agentId.
+        heading: read-an-agents-definition
+      - content: "Binds `flowId` to the agent's `slot` (`normal` by default, or
+          `degraded`), adds the flow's tools and datasets to the agent, and
+          syncs the agent's access to the custom objects its flows use. A flow
+          is bound to at most one agent, and the two slots of an agent hold
+          different flows. A dataset this bind adds must be one the caller (the
+          key's creator, or the signed-in admin of an installed App) may use, as
+          on the agent update; a later save of the bound flow with a key is not
+          checked this way. With `flowId: null` the slot is emptied; the tools
+          and datasets a flow added stay on the agent, so the agent can still
+          search those datasets until they are removed with PATCH
+          /api/v1/agents/:agentId. The normal slot of an enabled agent cannot be
+          emptied: disable the agent first. `objectGrantSyncFailed: true` means
+          the bind or unbind is stored but the custom-object access sync failed;
+          after an unbind the agent then keeps the removed flow's access until
+          its next sync."
+        heading: bind-a-conversation-flow-to-an-agent-or-unbind-it
+      - content: "The embed settings of an agent of the key's project: `iframe` (null
+          until the embed is first saved), the address the embed is served from,
+          and how much of the organization's embed limit is used."
+        heading: read-an-agents-website-embed-settings
+      - content: Creates or replaces the agent's embed settings. Enabling an embed needs
+          a conversation flow bound to the agent, counts against the
+          organization's embed limit and syncs the agent's access to the custom
+          objects its flows use; `objectGrant` reports what that sync could not
+          grant. `allowedDomains`, `resetEnabled` and `resetDurationSeconds`
+          replace what is stored when they are sent and keep it when they are
+          left out. An empty `allowedDomains` lets any site embed the agent.
+        heading: change-an-agents-website-embed-settings
+      - content: "Counts for one agent of the key's project over the last 7 or 30 days
+          (`days`), or between two dates (`from` and `to`, yyyy-mm-dd, at most
+          92 days apart): conversations by outcome and by flow state,
+          conversions, and feedback."
+        heading: read-an-agents-conversation-statistics
+---
+
+{/* This file was generated by Fumadocs. Do not edit this file directly. Any changes should be made by running the generation command again. */}
+
+export default function Layout(props) {
+  const { OpenAPIPage } = props.components ?? {};
+  return (
+    <>
+      {props.children}
+      <OpenAPIPage document="public-api" webhooks={[]} operations={[{"path":"/api/v1/agents","method":"get"},{"path":"/api/v1/agents","method":"post"},{"path":"/api/v1/agents/rooms/{roomId}/messages","method":"get"},{"path":"/api/v1/agents/rooms/{roomId}/canvas-artifacts","method":"get"},{"path":"/api/v1/agents/rooms/{roomId}/canvas-artifacts/{canvasArtifactId}","method":"get"},{"path":"/api/v1/agents/rooms/{roomId}/canvas-artifacts/{canvasArtifactId}","method":"put"},{"path":"/api/v1/agents/canvas-artifacts/{canvasArtifactId}","method":"get"},{"path":"/api/v1/agents/rooms/{roomId}/canvas-artifacts/{canvasArtifactId}/publication/{scope}","method":"put"},{"path":"/api/v1/agents/rooms/{roomId}/canvas-artifacts/{canvasArtifactId}/publication","method":"delete"},{"path":"/api/v1/agents/{agentId}","method":"get"},{"path":"/api/v1/agents/{agentId}","method":"patch"},{"path":"/api/v1/agents/{agentId}","method":"delete"},{"path":"/api/v1/agents/{agentId}/rooms","method":"get"},{"path":"/api/v1/agents/{agentId}/rooms","method":"post"},{"path":"/api/v1/agents/{agentId}/definition","method":"get"},{"path":"/api/v1/agents/{agentId}/flow","method":"put"},{"path":"/api/v1/agents/{agentId}/iframe","method":"get"},{"path":"/api/v1/agents/{agentId}/iframe","method":"put"},{"path":"/api/v1/agents/{agentId}/stats","method":"get"}]} showTitle showDescription />
+    </>
+  );
+}

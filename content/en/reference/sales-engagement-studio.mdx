@@ -1,0 +1,170 @@
+---
+title: Sales Engagement (Studio)
+full: true
+_openapi:
+  preload:
+    - public-api
+  toc:
+    - depth: 2
+      title: List records in a CRM collection (read-through to CRM)
+      url: '#list-records-in-a-crm-collection-read-through-to-crm'
+    - depth: 2
+      title: Create a record in a CRM collection (reflect a suggestion)
+      url: '#create-a-record-in-a-crm-collection-reflect-a-suggestion'
+    - depth: 2
+      title: Get a single record from a CRM collection (read-through to CRM)
+      url: '#get-a-single-record-from-a-crm-collection-read-through-to-crm'
+    - depth: 2
+      title: Update a record in a CRM collection (reflect a suggestion)
+      url: '#update-a-record-in-a-crm-collection-reflect-a-suggestion'
+    - depth: 2
+      title: Get the CRM web UI URL for a record
+      url: '#get-the-crm-web-ui-url-for-a-record'
+    - depth: 2
+      title: Get the LLM-ready field schema for a collection (mimics the
+        transformation service's formattedSchema)
+      url: '#get-the-llm-ready-field-schema-for-a-collection-mimics-the-transformation-services-formattedschema'
+    - depth: 2
+      title: Get structured field definitions (field_name, display_name, picklist
+        options) for a collection
+      url: '#get-structured-field-definitions-field_name-display_name-picklist-options-for-a-collection'
+    - depth: 2
+      title: List my Google credentials in this project, oldest first
+      url: '#list-my-google-credentials-in-this-project-oldest-first'
+    - depth: 2
+      title: List events (Google events.list)
+      url: '#list-events-google-eventslist'
+    - depth: 2
+      title: Create an event (Google events.insert)
+      url: '#create-an-event-google-eventsinsert'
+    - depth: 2
+      title: Get an event (Google events.get)
+      url: '#get-an-event-google-eventsget'
+    - depth: 2
+      title: Patch an event (Google events.patch)
+      url: '#patch-an-event-google-eventspatch'
+    - depth: 2
+      title: Delete an event (Google events.delete)
+      url: '#delete-an-event-google-eventsdelete'
+    - depth: 2
+      title: List the org's legacy change suggestions mapped to the
+        sales_change_suggestion CO shape (for one-time backfill into Studio).
+      url: '#list-the-orgs-legacy-change-suggestions-mapped-to-the-sales_change_suggestion-co-shape-for-one-time-backfill-into-studio'
+    - depth: 2
+      title: Summarize the org's legacy change suggestions by CRM provider (which CRM
+        + how many), so the page can show migration context before importing.
+      url: '#summarize-the-orgs-legacy-change-suggestions-by-crm-provider-which-crm--how-many-so-the-page-can-show-migration-context-before-importing'
+    - depth: 2
+      title: List CRM users
+      url: '#list-crm-users'
+    - depth: 2
+      title: Get the CRM user (and CRM org) behind the selected credential
+      url: '#get-the-crm-user-and-crm-org-behind-the-selected-credential'
+    - depth: 2
+      title: Whether realtime transcription is enabled for the caller's org
+      url: '#whether-realtime-transcription-is-enabled-for-the-callers-org'
+    - depth: 2
+      title: Start a realtime (live-detection) transcription session
+      url: '#start-a-realtime-live-detection-transcription-session'
+    - depth: 2
+      title: List my connected CRM credentials (for the credential picker)
+      url: '#list-my-connected-crm-credentials-for-the-credential-picker'
+    - depth: 2
+      title: List speech→business-discussion pending links for the authenticated user
+      url: '#list-speechbusiness-discussion-pending-links-for-the-authenticated-user'
+    - depth: 2
+      title: List the authenticated user's speech rooms (most recent first)
+      url: '#list-the-authenticated-users-speech-rooms-most-recent-first'
+    - depth: 2
+      title: Read a speech room's transcript text
+      url: '#read-a-speech-rooms-transcript-text'
+    - depth: 2
+      title: "Generate a change suggestion via the project's agent (agent mode:
+        bypasses stored settings, applies the caller's optional
+        fieldInstructions / defaultFieldInstruction, stamps the CRM link field,
+        returns errorMessages for regeneration). Does not persist — the caller
+        stores it as a Custom Object."
+      url: '#generate-a-change-suggestion-via-the-projects-agent-agent-mode-bypasses-stored-settings-applies-the-callers-optional-fieldinstructions--defaultfieldinstruction-stamps-the-crm-link-field-returns-errormessages-for-regeneration-does-not-persist--the-caller-stores-it-as-a-custom-object'
+  structuredData:
+    headings:
+      - content: List records in a CRM collection (read-through to CRM)
+        id: list-records-in-a-crm-collection-read-through-to-crm
+      - content: Create a record in a CRM collection (reflect a suggestion)
+        id: create-a-record-in-a-crm-collection-reflect-a-suggestion
+      - content: Get a single record from a CRM collection (read-through to CRM)
+        id: get-a-single-record-from-a-crm-collection-read-through-to-crm
+      - content: Update a record in a CRM collection (reflect a suggestion)
+        id: update-a-record-in-a-crm-collection-reflect-a-suggestion
+      - content: Get the CRM web UI URL for a record
+        id: get-the-crm-web-ui-url-for-a-record
+      - content: Get the LLM-ready field schema for a collection (mimics the
+          transformation service's formattedSchema)
+        id: get-the-llm-ready-field-schema-for-a-collection-mimics-the-transformation-services-formattedschema
+      - content: Get structured field definitions (field_name, display_name, picklist
+          options) for a collection
+        id: get-structured-field-definitions-field_name-display_name-picklist-options-for-a-collection
+      - content: List my Google credentials in this project, oldest first
+        id: list-my-google-credentials-in-this-project-oldest-first
+      - content: List events (Google events.list)
+        id: list-events-google-eventslist
+      - content: Create an event (Google events.insert)
+        id: create-an-event-google-eventsinsert
+      - content: Get an event (Google events.get)
+        id: get-an-event-google-eventsget
+      - content: Patch an event (Google events.patch)
+        id: patch-an-event-google-eventspatch
+      - content: Delete an event (Google events.delete)
+        id: delete-an-event-google-eventsdelete
+      - content: List the org's legacy change suggestions mapped to the
+          sales_change_suggestion CO shape (for one-time backfill into Studio).
+        id: list-the-orgs-legacy-change-suggestions-mapped-to-the-sales_change_suggestion-co-shape-for-one-time-backfill-into-studio
+      - content: Summarize the org's legacy change suggestions by CRM provider (which
+          CRM + how many), so the page can show migration context before
+          importing.
+        id: summarize-the-orgs-legacy-change-suggestions-by-crm-provider-which-crm--how-many-so-the-page-can-show-migration-context-before-importing
+      - content: List CRM users
+        id: list-crm-users
+      - content: Get the CRM user (and CRM org) behind the selected credential
+        id: get-the-crm-user-and-crm-org-behind-the-selected-credential
+      - content: Whether realtime transcription is enabled for the caller's org
+        id: whether-realtime-transcription-is-enabled-for-the-callers-org
+      - content: Start a realtime (live-detection) transcription session
+        id: start-a-realtime-live-detection-transcription-session
+      - content: List my connected CRM credentials (for the credential picker)
+        id: list-my-connected-crm-credentials-for-the-credential-picker
+      - content: List speech→business-discussion pending links for the authenticated
+          user
+        id: list-speechbusiness-discussion-pending-links-for-the-authenticated-user
+      - content: List the authenticated user's speech rooms (most recent first)
+        id: list-the-authenticated-users-speech-rooms-most-recent-first
+      - content: Read a speech room's transcript text
+        id: read-a-speech-rooms-transcript-text
+      - content: "Generate a change suggestion via the project's agent (agent mode:
+          bypasses stored settings, applies the caller's optional
+          fieldInstructions / defaultFieldInstruction, stamps the CRM link
+          field, returns errorMessages for regeneration). Does not persist — the
+          caller stores it as a Custom Object."
+        id: generate-a-change-suggestion-via-the-projects-agent-agent-mode-bypasses-stored-settings-applies-the-callers-optional-fieldinstructions--defaultfieldinstruction-stamps-the-crm-link-field-returns-errormessages-for-regeneration-does-not-persist--the-caller-stores-it-as-a-custom-object
+    contents:
+      - content: '`filters` is supported for Salesforce only, on every collection.
+          `sort` is supported for every CRM on `business_discussions`, and for
+          Salesforce only on other collections. Unsupported combinations return
+          400 `UNSUPPORTED_PROVIDER`; they are never silently ignored.'
+        heading: list-records-in-a-crm-collection-read-through-to-crm
+      - content: Only credentials connected to this project (app settings → connectors)
+          are listed; main-app credentials must be copied into the project
+          first.
+        heading: list-my-google-credentials-in-this-project-oldest-first
+---
+
+{/* This file was generated by Fumadocs. Do not edit this file directly. Any changes should be made by running the generation command again. */}
+
+export default function Layout(props) {
+  const { OpenAPIPage } = props.components ?? {};
+  return (
+    <>
+      {props.children}
+      <OpenAPIPage document="public-api" webhooks={[]} operations={[{"path":"/api/v1/sales-engagement/collections/{collectionName}/records","method":"get"},{"path":"/api/v1/sales-engagement/collections/{collectionName}/records","method":"post"},{"path":"/api/v1/sales-engagement/collections/{collectionName}/records/{id}","method":"get"},{"path":"/api/v1/sales-engagement/collections/{collectionName}/records/{id}","method":"patch"},{"path":"/api/v1/sales-engagement/collections/{collectionName}/records/{id}/url","method":"get"},{"path":"/api/v1/sales-engagement/collections/{collectionName}/schema","method":"get"},{"path":"/api/v1/sales-engagement/collections/{collectionName}/field-definitions","method":"get"},{"path":"/api/v1/sales-engagement/google-calendar/credentials","method":"get"},{"path":"/api/v1/sales-engagement/google-calendar/calendars/{calendarId}/events","method":"get"},{"path":"/api/v1/sales-engagement/google-calendar/calendars/{calendarId}/events","method":"post"},{"path":"/api/v1/sales-engagement/google-calendar/calendars/{calendarId}/events/{eventId}","method":"get"},{"path":"/api/v1/sales-engagement/google-calendar/calendars/{calendarId}/events/{eventId}","method":"patch"},{"path":"/api/v1/sales-engagement/google-calendar/calendars/{calendarId}/events/{eventId}","method":"delete"},{"path":"/api/v1/sales-engagement/legacy-suggestions","method":"get"},{"path":"/api/v1/sales-engagement/legacy-suggestions/summary","method":"get"},{"path":"/api/v1/sales-engagement/users","method":"get"},{"path":"/api/v1/sales-engagement/users/me","method":"get"},{"path":"/api/v1/sales-engagement/realtime/capabilities","method":"get"},{"path":"/api/v1/sales-engagement/realtime/start","method":"post"},{"path":"/api/v1/sales-engagement/credentials","method":"get"},{"path":"/api/v1/sales-engagement/speech-bd-pending-links","method":"get"},{"path":"/api/v1/sales-engagement/speech-rooms","method":"get"},{"path":"/api/v1/sales-engagement/speech-rooms/{roomId}/transcript","method":"get"},{"path":"/api/v1/sales-engagement/transformations","method":"post"}]} showTitle showDescription />
+    </>
+  );
+}

@@ -1,0 +1,225 @@
+---
+title: Storage
+full: true
+_openapi:
+  preload:
+    - public-api
+  toc:
+    - depth: 2
+      title: List files and folders
+      url: '#list-files-and-folders'
+    - depth: 2
+      title: Upload files to project storage (Simple)
+      url: '#upload-files-to-project-storage-simple'
+    - depth: 2
+      title: List files and folders
+      url: '#list-files-and-folders-1'
+    - depth: 2
+      title: Upload files to project storage (Simple)
+      url: '#upload-files-to-project-storage-simple-1'
+    - depth: 2
+      title: Download a file by ID
+      url: '#download-a-file-by-id'
+    - depth: 2
+      title: Delete a file
+      url: '#delete-a-file'
+    - depth: 2
+      title: Download a file by ID
+      url: '#download-a-file-by-id-1'
+    - depth: 2
+      title: Delete a file
+      url: '#delete-a-file-1'
+    - depth: 2
+      title: Download folder as ZIP
+      url: '#download-folder-as-zip'
+    - depth: 2
+      title: Delete a folder
+      url: '#delete-a-folder'
+    - depth: 2
+      title: Download folder as ZIP
+      url: '#download-folder-as-zip-1'
+    - depth: 2
+      title: Delete a folder
+      url: '#delete-a-folder-1'
+    - depth: 2
+      title: Get file metadata
+      url: '#get-file-metadata'
+    - depth: 2
+      title: Get file metadata
+      url: '#get-file-metadata-1'
+    - depth: 2
+      title: Generate signed download URL
+      url: '#generate-signed-download-url'
+    - depth: 2
+      title: Generate signed download URL
+      url: '#generate-signed-download-url-1'
+    - depth: 2
+      title: Create a folder
+      url: '#create-a-folder'
+    - depth: 2
+      title: Create a folder
+      url: '#create-a-folder-1'
+    - depth: 2
+      title: List folder contents
+      url: '#list-folder-contents'
+    - depth: 2
+      title: List folder contents
+      url: '#list-folder-contents-1'
+    - depth: 2
+      title: Prepare direct GCS upload
+      url: '#prepare-direct-gcs-upload'
+    - depth: 2
+      title: Prepare direct GCS upload
+      url: '#prepare-direct-gcs-upload-1'
+    - depth: 2
+      title: Finalize direct GCS upload
+      url: '#finalize-direct-gcs-upload'
+    - depth: 2
+      title: Finalize direct GCS upload
+      url: '#finalize-direct-gcs-upload-1'
+  structuredData:
+    headings:
+      - content: List files and folders
+        id: list-files-and-folders
+      - content: Upload files to project storage (Simple)
+        id: upload-files-to-project-storage-simple
+      - content: List files and folders
+        id: list-files-and-folders-1
+      - content: Upload files to project storage (Simple)
+        id: upload-files-to-project-storage-simple-1
+      - content: Download a file by ID
+        id: download-a-file-by-id
+      - content: Delete a file
+        id: delete-a-file
+      - content: Download a file by ID
+        id: download-a-file-by-id-1
+      - content: Delete a file
+        id: delete-a-file-1
+      - content: Download folder as ZIP
+        id: download-folder-as-zip
+      - content: Delete a folder
+        id: delete-a-folder
+      - content: Download folder as ZIP
+        id: download-folder-as-zip-1
+      - content: Delete a folder
+        id: delete-a-folder-1
+      - content: Get file metadata
+        id: get-file-metadata
+      - content: Get file metadata
+        id: get-file-metadata-1
+      - content: Generate signed download URL
+        id: generate-signed-download-url
+      - content: Generate signed download URL
+        id: generate-signed-download-url-1
+      - content: Create a folder
+        id: create-a-folder
+      - content: Create a folder
+        id: create-a-folder-1
+      - content: List folder contents
+        id: list-folder-contents
+      - content: List folder contents
+        id: list-folder-contents-1
+      - content: Prepare direct GCS upload
+        id: prepare-direct-gcs-upload
+      - content: Prepare direct GCS upload
+        id: prepare-direct-gcs-upload-1
+      - content: Finalize direct GCS upload
+        id: finalize-direct-gcs-upload
+      - content: Finalize direct GCS upload
+        id: finalize-direct-gcs-upload-1
+    contents:
+      - content: List files and folders in project storage with pagination. Only shows
+          fully uploaded files (COMPLETED status). Use the path parameter to
+          list contents of a specific folder.
+        heading: list-files-and-folders
+      - content: Upload one or more files directly to project storage using multipart
+          form data. Total request size must not exceed 2GB. Files are stored in
+          Google Cloud Storage and metadata is recorded in the database.
+        heading: upload-files-to-project-storage-simple
+      - content: List files and folders in project storage with pagination. Only shows
+          fully uploaded files (COMPLETED status). Use the path parameter to
+          list contents of a specific folder.
+        heading: list-files-and-folders-1
+      - content: Upload one or more files directly to project storage using multipart
+          form data. Total request size must not exceed 2GB. Files are stored in
+          Google Cloud Storage and metadata is recorded in the database.
+        heading: upload-files-to-project-storage-simple-1
+      - content: Download file content directly. The file must exist and be fully
+          uploaded (COMPLETED status). Returns the file binary content with
+          appropriate Content-Type header.
+        heading: download-a-file-by-id
+      - content: Soft delete a file. The file is marked as deleted but retained for 30
+          days. Requires storage:delete scope.
+        heading: delete-a-file
+      - content: Download file content directly. The file must exist and be fully
+          uploaded (COMPLETED status). Returns the file binary content with
+          appropriate Content-Type header.
+        heading: download-a-file-by-id-1
+      - content: Soft delete a file. The file is marked as deleted but retained for 30
+          days. Requires storage:delete scope.
+        heading: delete-a-file-1
+      - content: Download all files in a folder as a ZIP archive. The folder must exist
+          and contain at least one file. Default size limit is 100MB, maximum is
+          500MB.
+        heading: download-folder-as-zip
+      - content: Recursively delete a folder and all its contents. All files and
+          subfolders are soft-deleted and retained for 30 days. Requires
+          storage:delete scope.
+        heading: delete-a-folder
+      - content: Download all files in a folder as a ZIP archive. The folder must exist
+          and contain at least one file. Default size limit is 100MB, maximum is
+          500MB.
+        heading: download-folder-as-zip-1
+      - content: Recursively delete a folder and all its contents. All files and
+          subfolders are soft-deleted and retained for 30 days. Requires
+          storage:delete scope.
+        heading: delete-a-folder-1
+      - content: Retrieve file metadata without downloading the file content. Returns
+          file information including name, path, size, and MIME type.
+        heading: get-file-metadata
+      - content: Retrieve file metadata without downloading the file content. Returns
+          file information including name, path, size, and MIME type.
+        heading: get-file-metadata-1
+      - content: Generate a time-limited signed URL for downloading a file. The URL is
+          valid for the specified duration (default 60 minutes).
+        heading: generate-signed-download-url
+      - content: Generate a time-limited signed URL for downloading a file. The URL is
+          valid for the specified duration (default 60 minutes).
+        heading: generate-signed-download-url-1
+      - content: Create a new folder in project storage. Parent folders are
+          automatically created if they don't exist.
+        heading: create-a-folder
+      - content: Create a new folder in project storage. Parent folders are
+          automatically created if they don't exist.
+        heading: create-a-folder-1
+      - content: List all files and subfolders within a specific folder. Supports
+          pagination and recursive listing.
+        heading: list-folder-contents
+      - content: List all files and subfolders within a specific folder. Supports
+          pagination and recursive listing.
+        heading: list-folder-contents-1
+      - content: Get a signed URL for uploading a file directly to GCS. Client uploads
+          file bytes to the returned URL, then calls finalize-upload.
+        heading: prepare-direct-gcs-upload
+      - content: Get a signed URL for uploading a file directly to GCS. Client uploads
+          file bytes to the returned URL, then calls finalize-upload.
+        heading: prepare-direct-gcs-upload-1
+      - content: Complete a direct GCS upload after client has uploaded file bytes.
+          Verifies the file exists in storage and marks the upload as COMPLETED.
+        heading: finalize-direct-gcs-upload
+      - content: Complete a direct GCS upload after client has uploaded file bytes.
+          Verifies the file exists in storage and marks the upload as COMPLETED.
+        heading: finalize-direct-gcs-upload-1
+---
+
+{/* This file was generated by Fumadocs. Do not edit this file directly. Any changes should be made by running the generation command again. */}
+
+export default function Layout(props) {
+  const { OpenAPIPage } = props.components ?? {};
+  return (
+    <>
+      {props.children}
+      <OpenAPIPage document="public-api" webhooks={[]} operations={[{"path":"/api/v1/storage/files","method":"get"},{"path":"/api/v1/storage/files","method":"post"},{"path":"/storage/v1/files","method":"get"},{"path":"/storage/v1/files","method":"post"},{"path":"/api/v1/storage/files/{fileId}","method":"get"},{"path":"/api/v1/storage/files/{fileId}","method":"delete"},{"path":"/storage/v1/files/{fileId}","method":"get"},{"path":"/storage/v1/files/{fileId}","method":"delete"},{"path":"/api/v1/storage/folders/{folderId}","method":"get"},{"path":"/api/v1/storage/folders/{folderId}","method":"delete"},{"path":"/storage/v1/folders/{folderId}","method":"get"},{"path":"/storage/v1/folders/{folderId}","method":"delete"},{"path":"/api/v1/storage/files/{fileId}/metadata","method":"get"},{"path":"/storage/v1/files/{fileId}/metadata","method":"get"},{"path":"/api/v1/storage/files/{fileId}/download-url","method":"get"},{"path":"/storage/v1/files/{fileId}/download-url","method":"get"},{"path":"/api/v1/storage/folders","method":"post"},{"path":"/storage/v1/folders","method":"post"},{"path":"/api/v1/storage/folders/{folderId}/entries","method":"get"},{"path":"/storage/v1/folders/{folderId}/entries","method":"get"},{"path":"/api/v1/storage/files/prepare-upload","method":"post"},{"path":"/storage/v1/files/prepare-upload","method":"post"},{"path":"/api/v1/storage/files/finalize-upload","method":"post"},{"path":"/storage/v1/files/finalize-upload","method":"post"}]} showTitle showDescription />
+    </>
+  );
+}

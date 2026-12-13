@@ -1,0 +1,148 @@
+---
+title: Conversation Flows
+full: true
+_openapi:
+  preload:
+    - public-api
+  toc:
+    - depth: 2
+      title: Compile a conversation flow spec
+      url: '#compile-a-conversation-flow-spec'
+    - depth: 2
+      title: List masked LINE account mappings for the key's project.
+      url: '#list-masked-line-account-mappings-for-the-keys-project'
+    - depth: 2
+      title: List the tools this project may actually use (for the authoring UI).
+      url: '#list-the-tools-this-project-may-actually-use-for-the-authoring-ui'
+    - depth: 2
+      title: List the credentials this project may use (for the auth picker).
+      url: '#list-the-credentials-this-project-may-use-for-the-auth-picker'
+    - depth: 2
+      title: List conversation flows in the key's project.
+      url: '#list-conversation-flows-in-the-keys-project'
+    - depth: 2
+      title: Create a conversation flow
+      url: '#create-a-conversation-flow'
+    - depth: 2
+      title: Get a conversation flow (envelope + metadata).
+      url: '#get-a-conversation-flow-envelope--metadata'
+    - depth: 2
+      title: Delete a flow (and the flow agent that owns it)
+      url: '#delete-a-flow-and-the-flow-agent-that-owns-it'
+    - depth: 2
+      title: Update a conversation flow (recompiles if spec changes; status
+        draft↔active).
+      url: '#update-a-conversation-flow-recompiles-if-spec-changes-status-draftactive'
+  structuredData:
+    headings:
+      - content: Compile a conversation flow spec
+        id: compile-a-conversation-flow-spec
+      - content: List masked LINE account mappings for the key's project.
+        id: list-masked-line-account-mappings-for-the-keys-project
+      - content: List the tools this project may actually use (for the authoring UI).
+        id: list-the-tools-this-project-may-actually-use-for-the-authoring-ui
+      - content: List the credentials this project may use (for the auth picker).
+        id: list-the-credentials-this-project-may-use-for-the-auth-picker
+      - content: List conversation flows in the key's project.
+        id: list-conversation-flows-in-the-keys-project
+      - content: Create a conversation flow
+        id: create-a-conversation-flow
+      - content: Get a conversation flow (envelope + metadata).
+        id: get-a-conversation-flow-envelope--metadata
+      - content: Delete a flow (and the flow agent that owns it)
+        id: delete-a-flow-and-the-flow-agent-that-owns-it
+      - content: Update a conversation flow (recompiles if spec changes; status
+          draft↔active).
+        id: update-a-conversation-flow-recompiles-if-spec-changes-status-draftactive
+    contents:
+      - content: Validates and compiles a conversation-flow minimal spec into a runtime
+          flow graph + metadata, scoped to the authenticated key's organization
+          and project. Stateless — does not persist the flow.
+        heading: compile-a-conversation-flow-spec
+      - content: Returns project-scoped Official Account, active agent binding, and
+          non-secret runtime readiness fields for channel overview surfaces.
+          Credentials are not selected; verification actors are not projected or
+          returned. Non-secret provider, Login channel, and LIFF identifiers are
+          included with the environment webhook URL so project authors can
+          cross-check the saved mapping.
+        heading: list-masked-line-account-mappings-for-the-keys-project
+      - content: 'Scoped to the API key''s organization, project and realm, so the flow
+          editor can offer a picker of tools that will actually run. Excludes
+          org-blocklisted tools, tools behind an inactive feature toggle,
+          internal-only tools, and `Native` rows with no agent-service tool
+          behind them. ToolGroups are expanded to their members, so `gmail_send`
+          is always offered. `tools` is the INVOCABLE subset and therefore never
+          contains a group name such as `gmail_tools` — a group is `tool_names`
+          plus inheritable properties, with no invocation of its own. With
+          `include_tool_groups=true` the group DOES appear in `items`, carrying
+          `type: "ToolGroup"` and its `members`, for the caller that needs the
+          group as a unit (an agent''s own tool set, where the runtime expands
+          it). So `items` is a superset of `tools` on that path, not the same
+          names. Skills are returned separately in `skills`: a Skill injects a
+          prompt and is NOT invocable as a tool, so offering one in a tool
+          picker means picking something that silently does nothing. Every inner
+          lookup is fail-open and degrades to a still-usable list rather than
+          erroring. If the fenced base query itself fails the response is EMPTY
+          rather than unfenced — a failure reaches the author as an empty picker
+          with no error state.'
+        heading: list-the-tools-this-project-may-actually-use-for-the-authoring-ui
+      - content: >-
+          Feeds the custom-block auth picker, so an author chooses a credential
+          that will actually resolve instead of typing a provider name from
+          memory. Eligibility MIRRORS the runtime resolver
+          (`_build_project_credentials_query`, SHARED_ONLY): project-local
+          shared rows, plus organization-level rows when the provider is
+          ORGANIZATION-scoped — the same fallback Studio's Connectors settings
+          page describes as "used automatically when the project does not have
+          its own connector for the same provider". `USER_PRIVATE` rows are
+          never listed: they prove one person connected, which says nothing
+          about the next author. Values are never returned — only provider,
+          display name, the row's chosen `name`, its scope and its kind.
+
+
+          ELIGIBILITY IS NOT AUTHORIZATION. Results are additionally filtered to
+          what the calling principal may see, mirroring the Studio surfaces that
+          own this material: connectors require `jai.capability.read`, and each
+          secret is evaluated individually for `jai.secret.read`. A denied
+          principal gets a shorter list; a principal whose permissions cannot be
+          evaluated gets an error, never a silent allow and never a silently
+          empty list. A picker data read failure is also explicit (503), because
+          an empty list is a valid project state and must not double as an error
+          sentinel.
+
+
+          PREPARATORY: `api_call.credential` does not exist in the flow contract
+          yet (japan-ai#14486). Until that lands a selection made from this list
+          is stripped by the compiler, so this feeds UI work rather than a live
+          end-to-end path.
+        heading: list-the-credentials-this-project-may-use-for-the-auth-picker
+      - content: Compiles the spec inline and persists the flow (status defaults to
+          draft).
+        heading: create-a-conversation-flow
+      - content: "Soft-deletes the flow and disables+soft-deletes the flow agent(s)
+          whose primary slot is this flow; agents referencing it only as a
+          degraded fallback are detached (slot cleared), not deleted.
+          Room/history ROWS are preserved for audit, but operator access to the
+          deleted bot's 会話履歴 via this API is lost with the agent. 404:
+          missing/foreign flow. 409: flow is published (active) and force!=true,
+          or referenced by an agent outside this project."
+        heading: delete-a-flow-and-the-flow-agent-that-owns-it
+      - content: 'Also accepted from the page of an installed App, for its signed-in
+          admin, when the flow is bound to an agent that person may edit. The
+          save is then recorded in their name. A save that adds datasets to the
+          bound agents (through its spec) is then also checked: every added
+          dataset must be in this project and one that person may use.'
+        heading: update-a-conversation-flow-recompiles-if-spec-changes-status-draftactive
+---
+
+{/* This file was generated by Fumadocs. Do not edit this file directly. Any changes should be made by running the generation command again. */}
+
+export default function Layout(props) {
+  const { OpenAPIPage } = props.components ?? {};
+  return (
+    <>
+      {props.children}
+      <OpenAPIPage document="public-api" webhooks={[]} operations={[{"path":"/api/v1/conversation-flows/compile","method":"post"},{"path":"/api/v1/conversation-flows/channel-accounts","method":"get"},{"path":"/api/v1/conversation-flows/tool-catalog","method":"get"},{"path":"/api/v1/conversation-flows/credentials","method":"get"},{"path":"/api/v1/conversation-flows","method":"get"},{"path":"/api/v1/conversation-flows","method":"post"},{"path":"/api/v1/conversation-flows/{id}","method":"get"},{"path":"/api/v1/conversation-flows/{id}","method":"delete"},{"path":"/api/v1/conversation-flows/{id}","method":"put"}]} showTitle showDescription />
+    </>
+  );
+}
