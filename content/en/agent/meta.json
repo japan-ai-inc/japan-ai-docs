@@ -1,0 +1,19 @@
+{
+  "title": "Agent",
+  "description": "Chat, Agents, Skills, Tools & Memory",
+  "root": true,
+  "pages": [
+    "index",
+    "---Use & Build---",
+    "chat-with-agents",
+    "create-agent",
+    "tools-skills-datasets",
+    "skills",
+    "memory-and-shared-info",
+    "test-and-improve",
+    "---Specs & Troubleshooting---",
+    "agent-specs",
+    "skill-specs",
+    "troubleshooting-data"
+  ]
+}

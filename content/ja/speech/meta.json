@@ -1,0 +1,8 @@
+{
+  "title": "Speech",
+  "description": "文字起こし・AI 議事録・Meeting Bot・Voice Agent",
+  "root": true,
+  "pages": [
+    "index"
+  ]
+}

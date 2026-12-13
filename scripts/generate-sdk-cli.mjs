@@ -366,32 +366,26 @@ function renderCliMdx(cli, locale) {
 }
 
 function updateReferenceMeta(locale) {
-  const refDir = path.join(REPO_ROOT, 'content', locale, 'reference');
+  const refDir = path.join(REPO_ROOT, 'content', locale, 'developers/reference');
   const metaPath = path.join(refDir, 'meta.json');
+  if (fs.existsSync(metaPath)) {
+    const existing = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+    if (Array.isArray(existing.pages) && existing.pages.includes('sdk') && existing.pages.includes('cli')) {
+      return;
+    }
+  }
   const existing = fs.existsSync(metaPath)
     ? JSON.parse(fs.readFileSync(metaPath, 'utf8'))
     : {
-        title: locale === 'ja' ? 'API / SDK / CLI リファレンス' : 'API / SDK / CLI Reference',
-        defaultOpen: false,
+        title: locale === 'ja' ? 'リファレンス (API / SDK / CLI)' : 'Reference (API / SDK / CLI)',
+        defaultOpen: true,
         pages: ['index'],
       };
-
-  const openapiPages = (existing.pages || []).filter(
-    (p) => !['index', 'sdk', 'cli'].includes(p) && !p.startsWith('---')
-  );
-
+  const rest = (existing.pages || []).filter((p) => !['index', 'sdk', 'cli', '---SDK & CLI---'].includes(p));
   const meta = {
-    title: locale === 'ja' ? 'リファレンス (API / SDK / CLI)' : 'Reference (API / SDK / CLI)',
-    defaultOpen: false,
-    pages: [
-      'index',
-      'sdk',
-      'cli',
-      locale === 'ja' ? '---Public API (OpenAPI)---' : '---Public API (OpenAPI)---',
-      ...openapiPages,
-    ],
+    ...existing,
+    pages: ['index', '---SDK & CLI---', 'sdk', 'cli', ...rest],
   };
-
   fs.writeFileSync(metaPath, `${JSON.stringify(meta, null, 2)}\n`, 'utf8');
 }
 
@@ -411,7 +405,7 @@ fs.writeFileSync(
 );
 
 for (const locale of ['ja', 'en']) {
-  const refDir = path.join(REPO_ROOT, 'content', locale, 'reference');
+  const refDir = path.join(REPO_ROOT, 'content', locale, 'developers/reference');
   fs.mkdirSync(refDir, { recursive: true });
   fs.writeFileSync(path.join(refDir, 'sdk.mdx'), renderSdkMdx(sdk, locale), 'utf8');
   fs.writeFileSync(path.join(refDir, 'cli.mdx'), renderCliMdx(cli, locale), 'utf8');

@@ -1,0 +1,39 @@
+---
+title: Docs MCP & llms.txt (AI Integration)
+description: Connect Claude, Cursor, JAPAN AI Studio Agents, and other MCP clients directly to official JAPAN AI documentation.
+---
+
+`docs.japan-ai.co.jp` is designed to be consumed natively by both humans and AI agents.
+
+## Docs MCP Server (Streamable HTTP)
+
+- **Endpoint**: `https://docs.japan-ai.co.jp/api/mcp`
+- **Protocol**: Model Context Protocol (Streamable HTTP JSON-RPC 2.0)
+- **Authentication**: None (read-only public documentation)
+
+### Available Tools
+
+| Tool | Description |
+| --- | --- |
+| `list_docs` | List documentation pages filtered by `locale` (`ja` / `en`) and `section` (`platform`, `agent`, `automation`, `studio`, `speech`, `developers`) |
+| `search_docs` | Full-text keyword search across titles, descriptions, and Markdown content with snippets |
+| `get_doc` | Retrieve the full Markdown content of any documentation page by slug or path |
+| `list_api_endpoints` | Search live Public API OpenAPI endpoints by tag or keyword |
+
+### Client Configuration Example
+
+```json
+{
+  "mcpServers": {
+    "japan-ai-docs": {
+      "url": "https://docs.japan-ai.co.jp/api/mcp"
+    }
+  }
+}
+```
+
+## Markdown & `llms.txt` Endpoints
+
+- **Site index**: [`https://docs.japan-ai.co.jp/llms.txt`](/llms.txt)
+- **Full corpus**: [`https://docs.japan-ai.co.jp/llms-full.txt`](/llms-full.txt)
+- **Per-page Markdown**: append `.md` to any page URL (e.g. `https://docs.japan-ai.co.jp/en/developers/reference/sdk.md`) or send `Accept: text/markdown`

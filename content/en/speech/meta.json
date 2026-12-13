@@ -1,0 +1,8 @@
+{
+  "title": "Speech",
+  "description": "Transcription, Minutes, Meeting Bot & Voice Agent",
+  "root": true,
+  "pages": [
+    "index"
+  ]
+}

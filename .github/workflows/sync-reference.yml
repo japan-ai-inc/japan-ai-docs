@@ -41,7 +41,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add package.json package-lock.json scripts/openapi/swagger.json scripts/generated/ content/ja/reference/ content/en/reference/
+          git add package.json package-lock.json scripts/openapi/swagger.json scripts/generated/ content/ja/developers/reference/ content/en/developers/reference/
           git commit -m "chore(reference): sync OpenAPI, SDK, and CLI reference"
           git push --force origin "$BRANCH"
           if ! gh pr view "$BRANCH" >/dev/null 2>&1; then

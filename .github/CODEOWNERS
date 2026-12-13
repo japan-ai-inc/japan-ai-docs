@@ -1,23 +1,26 @@
-# Directory-level CODEOWNERS for docs.japan-ai.co.jp
-# Assign each domain's PdM / EM below and enable branch protection to require owner approval.
+# Default docs maintainers (to be refined per Squad PdM / EM)
+* @y-lan @KeXu-geniee
 
-# Infrastructure, site framework, scripts, and guidelines
-/site/              @y-lan
-/scripts/           @y-lan
-/.github/           @y-lan
-/AGENTS.md          @y-lan
+# Docs platform & site infrastructure
+/site/ @y-lan @KeXu-geniee
+/scripts/ @y-lan @KeXu-geniee
+/.github/ @y-lan @KeXu-geniee
 
-# Documentation areas (update with area PdM / EM GitHub handles)
-/content/*/getting-started/   @y-lan
-/content/*/use/               @y-lan
-/content/*/build/             @y-lan
-/content/*/labs/              @y-lan
-/content/*/operations/        @y-lan
-/content/*/distribution/      @y-lan
-/content/*/development/       @y-lan
-/content/*/cli/               @y-lan
-/content/*/api/               @y-lan
-/content/*/page-runtime/      @y-lan
-/content/*/object-sql/        @y-lan
-/content/*/troubleshooting/   @y-lan
-/content/*/reference/         @y-lan
+# Domain ownership aligned with JAI Squads
+# Platform (Account / Data / Runtime / SRE)
+/content/*/platform/ @y-lan @KeXu-geniee
+
+# Agent (AgentX / Client / Growth)
+/content/*/agent/ @KeXu-geniee
+
+# Workflow & Tasks (Channel / Studio)
+/content/*/automation/ @KeXu-geniee
+
+# Studio (Studio Squad)
+/content/*/studio/ @KeXu-geniee
+
+# Speech (Voice Squad)
+/content/*/speech/ @KeXu-geniee
+
+# Developers (Channel / Studio SDK / Runtime)
+/content/*/developers/ @y-lan @KeXu-geniee

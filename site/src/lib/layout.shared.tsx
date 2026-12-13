@@ -63,7 +63,11 @@ export function baseOptions(locale: string): BaseLayoutProps {
     links: [
       {
         text: locale === 'ja' ? 'API リファレンス' : 'API Reference',
-        url: `${prefix}/reference`,
+        url: `${prefix}/developers/reference`,
+      },
+      {
+        text: 'Docs MCP',
+        url: `${prefix}/developers/mcp-and-ai`,
       },
       {
         text: 'llms.txt',

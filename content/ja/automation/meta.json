@@ -1,0 +1,25 @@
+{
+  "title": "Workflow & Tasks",
+  "description": "ワークフロー自動化・定期タスク実行",
+  "root": true,
+  "pages": [
+    "index",
+    "---はじめに---",
+    "choose-execution-method",
+    "run-workflow",
+    "---ワークフロー構築---",
+    "workflow-nodes",
+    "workflow-triggers",
+    "workflow-variables-and-branches",
+    "test-drafts",
+    "publish-workflow",
+    "debug-run-history",
+    "---定期タスク（Scheduled Tasks）---",
+    "scheduled-tasks",
+    "run-notifications",
+    "manage-scheduled-runs",
+    "---仕様・トラブルシューティング---",
+    "specs-and-limits",
+    "troubleshooting"
+  ]
+}

@@ -43,8 +43,8 @@ export async function generateMetadata({
       template: isJa ? '%s | JAPAN AI Docs' : '%s | JAPAN AI Docs',
     },
     description: isJa
-      ? 'JAPAN AI Studio のユーザーマニュアル、開発ガイド、SDK・CLI・Public API リファレンス。'
-      : 'Official user manual, developer guides, and SDK / CLI / Public API reference for JAPAN AI Studio.',
+      ? 'JAPAN AI プラットフォーム公式ドキュメント（Platform・Agent・Workflow & Tasks・Studio・Speech・Developers）。'
+      : 'Official documentation for JAPAN AI — Platform, Agent, Workflow & Tasks, Studio, Speech, and Developers.',
   };
 }
 
@@ -68,7 +68,11 @@ export default async function LangLayout({
     >
       <body className="flex min-h-screen flex-col">
         <RootProvider i18n={i18nProvider(translations, lang)}>
-          <DocsLayout {...baseOptions(lang)} tree={source.getPageTree(lang)}>
+          <DocsLayout
+            {...baseOptions(lang)}
+            tabMode="top"
+            tree={source.getPageTree(lang)}
+          >
             {children}
           </DocsLayout>
         </RootProvider>
