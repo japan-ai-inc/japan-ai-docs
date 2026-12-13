@@ -1,0 +1,161 @@
+---
+title: "Pageをローカル確認してデプロイする"
+description: "開発したPageは、ローカルでinstall・build・表示を確認してから、ソースをZIPにしてStudioへ初回登録します。Studio画面でZIPを選ぶ方法と、Studio CLIでZIPまたはディレクトリをデプロイする方法があります。アップロード後、StudioでホストされたPageの実行環境（Page実行環境）がロックファイルに応じてBun／..."
+---
+
+開発したPageは、ローカルでinstall・`build`・表示を確認してから、**ソースをZIPにして**Studioへ初回登録します。Studio画面でZIPを選ぶ方法と、Studio CLIでZIPまたはディレクトリをデプロイする方法があります。アップロード後、StudioでホストされたPageの実行環境（Page実行環境）がロックファイルに応じてBun／Node／静的を選び、installと`build`を実行してからPageを起動します。
+
+この記事では初回登録までを扱います。既存Pageの更新、切戻し、バージョン履歴は[Pageのバージョンを管理する](/studio/build/manage-page-versions)を参照してください。
+
+## 要点
+
+| 項目 | 内容 |
+|---|---|
+| アップロードするもの | ソース一式（ルートに`package.json`とロックファイル、静的なPageなら`index.html`）。`node_modules`とビルド出力は入れない |
+| CLIに必要なもの | `page:write`スコープを持つProject APIキー |
+| CLIの更新 | 更新用のスクリプトでは常に`--page-id`を指定する（指定しないと新しいPageが作られることがある） |
+| 初回表示 | ビルドに数分（最大15分）かかることがある |
+| `runtimeUrl` | 既定の「サインイン必須」では常に`null`。`studioUrl`から開く |
+
+## 関連記事
+
+- [Pageのソース構成とランタイム](/developers/guides/page-source-structure-and-runtime)
+- [画面からPageを登録・公開する](/studio/build/register-and-publish-pages)
+- [Pageの仕様・制限](/studio/build/page-specs-and-limits)
+- [CLI Pages](/developers/cli/cli-pages)
+
+## 始める前に
+
+- 対象のProject、Page名、利用者、初回登録で公開してよい範囲を確認します。画面からの初回登録で、既存のPageと同名と判定された場合は、「新しいバージョンを追加」の確認が出ます。新規作成か更新かを確認してから進めます。
+- ローカルのNode.jsは22以上にし、CLIはSDKと同じ完全な版に固定します。SDK/CLIの版と導入は[開発環境・バージョン・互換性](/developers/guides/dev-environment-and-versions)を確認してください。
+- ルートに`package.json`とロックファイルがあり、`build`スクリプトがローカルで成功することを確認します。Studioはアップロード後にinstallと`build`を実行します。
+- サーバーを持つPageは`process.env.PORT`で待ち受けるようにします。構成の詳細は[Pageのソース構成とランタイム](/developers/guides/page-source-structure-and-runtime)を参照してください。
+- APIキー、トークン、Secret値、個人情報をソース、ソースマップ、公開用環境変数に含めません。
+
+> `npm run dev`は開発サーバー用です。ローカルで表示できても、開発サーバー固有のプロキシや環境変数に依存していると、登録後に表示できないことがあります。`build`後の動作もローカルで確認します。
+
+## 1. ローカルでビルドし、表示を確認する
+
+Studio側と同じく、依存関係のinstallと`build`がローカルで成功することを確認します。次は`package.json`に`build`スクリプトがある場合の例です。
+
+```bash
+npm install
+npm run build
+```
+
+開発中の画面確認には、`dev`スクリプトが定義されている場合に次を使えます。
+
+```bash
+npm run dev
+```
+
+ビルド結果を本番に近い形で確認するスクリプトが定義されている場合は、そのコマンドも実行します。たとえば`preview`があるプロジェクトでは次のようになります。
+
+```bash
+npm run preview
+```
+
+表示されたローカルURLをブラウザで開き、初期表示、画面遷移・アセット読込み、代表操作、入力・登録・送信の結果を確認します。登録・外部送信を伴う操作は、検証用データと検証先を使い、結果が不明な処理を繰り返さないでください。
+
+| 確認項目 | 確認すること |
+|---|---|
+| ビルド | installと`build`がエラーなく完了すること |
+| 初期表示 | 空白画面、コンソールエラー、読込み失敗がないこと |
+| 配信パス | サブパス配下でもアセットが読めるよう、`basePath`や相対パスを設定していること |
+| サーバー | サーバーを持つ場合、`process.env.PORT`で待ち受けていること |
+| 秘密情報 | ブラウザの開発者ツールで見えるHTML、JavaScript、リクエスト、ログにAPIキー等が出ないこと |
+| 業務処理 | 保存先・送信先などで期待どおりの結果になること |
+
+## 2. 配布用ZIPを作る
+
+ZIPのルートに`package.json`、ロックファイル、ソースを置きます。`node_modules`、ローカルのビルド出力（`dist`、`build`など）、`.git`は入れません。次はプロジェクトのルートで実行する例です。
+
+```bash
+zip -r ../page-source.zip . -x "node_modules/*" "dist/*" "build/*" ".git/*"
+unzip -l ../page-source.zip
+```
+
+`unzip -l`の一覧で、ルートに`package.json`とロックファイル（静的なPageでは`index.html`）があることを確認します。ルートに`package.json`も`index.html`もないZIPと、Next.jsのビルド成果物をアップロードしたZIPは拒否されます。現在・親ディレクトリを表すパスは登録できません。
+
+ZIPは100MB以下、エントリ数は5,000件以下、展開後の合計は200MB以内にします。詳しい除外対象と構造条件は[Pageの仕様・制限](/studio/build/page-specs-and-limits)を確認してください。
+
+## 3. Studio画面から初回登録する
+
+1. 対象Projectの「ページ」を開き、「ZIPをアップロード」を選択します。
+2. 「ページをアップロード」で「ZIPファイルを選択」を選ぶか、「ここにZIPファイルをドロップ」へZIPを置きます。
+3. 同名のページが見つかった場合は、先に確認画面が表示されます。「新しいバージョンを追加」は、既存ページの新しい版を追加して有効にする操作です。初回登録のつもりで既存Pageを更新しないでください。
+4. ファイル名と対象Projectを確認し、「アップロード」を選択します。「ファイルをアップロードしています」の間は画面を閉じません。
+5. 「アップロードが完了しました。」を確認し、ページ一覧に登録結果が現れることを確認します。
+6. 対象を開きます。ビルド中は専用の画面が表示され、初回表示まで数分（最大15分）かかることがあります。表示後、代表操作を確認します。
+
+「ページをアップロードする権限がありません」と表示された場合は、ProjectまたはPageの管理担当者へ確認します。容量・構造エラーのときは、ZIPを展開して構成を見直します。ビルド失敗の画面が表示された場合は、ローカルでinstallと`build`が成功するかを確認します。詳細な画面操作は[画面からPageを登録・公開する](/studio/build/register-and-publish-pages)を参照してください。
+
+## 4. CLIで初回デプロイする
+
+CLIを使う場合は、先に**`page:write`スコープ**を持つProject APIキーを安全に設定します。キーをコマンド引数へ書くとシェル履歴やプロセス一覧に残るため、対話入力、標準入力、または`JAI_STUDIO_API_KEY`を使います。次は対話入力でプロファイルを作り、前の手順で作ったZIPをデプロイする例です。
+
+```bash
+npm install --global @japan-ai-inc/studio-sdk@0.11.0
+jai-studio config set my-project
+jai-studio --profile my-project pages deploy ./page-source.zip \
+  --name "受注ダッシュボード" \
+  --save-page-metadata ./page-metadata.json \
+  --json
+```
+
+`pages deploy`にはZIPファイルまたはディレクトリを渡せます。ディレクトリを渡すとCLIがZIPを作成します。初回デプロイでは`--name`で表示名を指定できます。成功時のJSONには、Page ID、`studioUrl`、`runtimeUrl`、バージョン、ファイル数、日時、再ビルド要求の有無が返ります。
+
+既定のアクセスモード「サインイン必須」では、`runtimeUrl`は常に`null`です。`studioUrl`から対象Pageを開いて確認します。Page IDは安全な場所に記録し、APIキーは記録しません。
+
+<Callout type="warn">
+ディレクトリをデプロイすると、CLIはそのディレクトリ内の`.jai-studio/page.json`へPage IDなどを保存し、次回`--page-id`なしで同じディレクトリを指定したときにそのIDで更新します。ただし、`./dist`のようなビルド出力フォルダーを指定した場合、一般的なバンドラーは再ビルド時にフォルダーを空にするため、このファイルも消えます。その状態で`--page-id`なしでデプロイすると、**新しいPageが黙って作成されます**（Page IDとURLも新しくなります）。
+
+更新用のスクリプトでは、常に`--page-id`を指定してください。既存Pageの更新は[Pageのビルド・起動・更新](/developers/guides/page-build-start-update)および[Pageのバージョンを管理する](/studio/build/manage-page-versions)で確認します。
+</Callout>
+
+ZIP入力でPage IDなどを保存する場合は、上の例のように`--save-page-metadata`で、ビルド出力の外にあるファイルを指定します。
+
+## 5. アクセスURLと利用者の入口を確認する
+
+CLIの成功や「アップロードが完了しました。」だけで、利用者のアクセス確認は完了しません。Studioで対象Pageを開き、ページのメニューから「アクセス設定」を確認します。
+
+1. 利用者に必要な「アクセスモード」を選び、「アクセス設定を保存しました。」を確認します。
+2. 「サインイン任意」または「匿名アクセス」では、表示される「公開URL」（`/p/{token}`形式）を確認します。`/app/...`形式のURLを自分で組み立てて共有すると、リンクが機能しません。URLを共有するとStudioにサインインせずアクセスできるため、表示データと実行可能な処理を確認してから案内します。
+3. 「外部顧客認証」では、設定済みの外部認証接続を選びます。保存後、「アクセスURL」が有効であることを確認します。このURLは、設定の保存と公開済みバージョンの存在後に有効になります。
+4. 想定する利用者の入口（Studio内、公開URL、アクセスURL）で開き、表示、権限、代表操作、保存先または送信先の結果を確認します。
+
+Pageを開けたことは、データ取得、認証、外部連携、更新まで成功する保証ではありません。実際の利用時の確認項目は[Pageから業務を進める](/studio/use/work-with-pages)を参照してください。
+
+## チェックリスト
+
+- [ ] ローカルでinstallと`build`が成功し、代表操作と結果を確認した
+- [ ] ZIPのルートに`package.json`とロックファイル（静的なPageでは`index.html`）を置き、`node_modules`・ビルド出力・秘密情報を含めていない
+- [ ] ZIPの容量、エントリ数、展開後サイズ、構造を確認した
+- [ ] UIまたはCLIのどちらで初回登録するかを決め、対象ProjectとPage名を照合した
+- [ ] CLIでは`page:write`スコープのキーを使い、キーを引数に書いていない
+- [ ] 更新用スクリプトで`--page-id`を常に指定している
+- [ ] デプロイ後、ビルド完了を待って`studioUrl`またはPageカードからPageを開いた
+- [ ] 「アクセス設定」と、公開URLまたはアクセスURLの共有範囲を確認した
+- [ ] 想定する利用者の入口から、画面と業務処理の結果を確認した
+
+## うまくいかない場合
+
+| 状況 | 確認・対応 |
+|---|---|
+| ZIPが拒否される | ルートに`package.json`または`index.html`があるか、Next.jsのビルド成果物をアップロードしていないか、100MB・5,000エントリ・展開後200MBの上限を確認します。 |
+| ビルド失敗の画面が表示される | ロックファイルと`package.json`の整合、ローカルで`build`が成功するかを確認します。 |
+| 登録後に白い画面になる、応答しない | `process.env.PORT`で待ち受けているか、`basePath`が配信URLと合っているか、開発サーバーだけにあるプロキシや環境変数に依存していないかを確認します。 |
+| CLIが認証できない、権限エラーになる | `jai-studio config show`で対象プロファイルと接続先を確認します。キーに`page:write`スコープがあるかを確認します。表示されるマスク済みのキーを再利用せず、保管済みの実値を安全な方法で設定します。 |
+| 更新したはずが新しいPageが作られた | `.jai-studio/page.json`がビルドで消えていた可能性があります。以後は`--page-id`を指定します。不要になった新しいPageの扱いは管理担当者と相談します。 |
+| `runtimeUrl`が`null` | 既定の「サインイン必須」では常に`null`です。`studioUrl`から開きます。 |
+| URLから開けない、または想定外の人が開ける | 「アクセス設定」、アクセスモード、公開済みの版、共有先を確認します。匿名アクセスでは「公開URL」（`/p/{token}`）を共有します。URLの共有を広げる前に、管理担当者へ相談します。 |
+
+問い合わせには、対象Project・Page名、SDK/CLI版、実行コマンドからキーを除いたもの、ZIPのファイル一覧、Page ID、発生日時、表示メッセージ、再現手順を記録します。APIキー、トークン、Cookie、Secret値、公開前のURLを添付しないでください。
+
+## 次に読む記事
+
+- [画面からPageを登録・公開する](/studio/build/register-and-publish-pages)
+- [Pageのバージョンを管理する](/studio/build/manage-page-versions)
+- [Pageの仕様・制限](/studio/build/page-specs-and-limits)
+- [CLI Pages](/developers/cli/cli-pages)
+- [Pageのビルド・起動・更新](/developers/guides/page-build-start-update)

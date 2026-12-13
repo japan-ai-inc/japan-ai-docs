@@ -1,0 +1,127 @@
+---
+title: "Manage External Tools, Data Integrations, and MCP"
+description: "This article explains how administrators organize availability conditions and configuration targets for external tools, data integrations, and MCP servers."
+---
+
+This article explains how **administrators organize availability conditions and configuration targets for external tools, data integrations, and MCP servers**.
+
+For authentication ownership scope, see [Choose Between Personal Connections, Shared Connections, and Secrets](/en/platform/connections-and-secrets-guide). For Agent configuration, see [Configure Tools, Skills, and Datasets for an Agent](/en/agent/tools-skills-datasets).
+
+> **When you register an MCP server with OAuth or Bearer token authentication in a Project, the registrant's credentials are saved as shared credentials for the Project.** Every time any Project member runs that MCP tool, the registrant's token is used. Do not register it with an administrator's personal account; register it with a dedicated account that has only the minimum required permissions.
+
+## Related articles
+
+- [Choose Between Personal Connections, Shared Connections, and Secrets](/en/platform/connections-and-secrets-guide)
+- [Configure Tools, Skills, and Datasets for an Agent](/en/agent/tools-skills-datasets)
+- [Permission and Authentication Errors](/en/platform/troubleshooting-auth)
+
+## Scope of this article
+
+This article covers where organization and Project settings are managed, who can change them, and what to check before they can be used by an Agent. It does not cover connection procedures for individual services or Agent instructions.
+
+The items displayed and whether settings can be changed vary by plan, feature availability, permissions, and App configuration.
+
+> Registering an external tool, storing authentication information, adding it to an Agent, and succeeding in business use are separate checks. For features that update or send information, check the connection target, run permissions, and scope of impact.
+
+## First, distinguish what you manage
+
+| Management target | Main role | Typical setting location | Checks required before use by an Agent |
+|---|---|---|---|
+| External tools and Plugins | Features that let an Agent call external services or processes. | Organization "Plugins" or Project "Tool Settings" | Authentication, sharing scope, and addition to the Agent |
+| Data integrations and Datasets | Settings that import information and treat it as a Dataset for reference. | Project "Data Integration" | Target, update status, selection, and application in the Agent |
+| MCP servers | Tool settings that extend external tools available to Agents. | Organization or Project "Tool Settings" | Availability conditions, permissions, authentication, and addition to the Agent |
+
+A "Plugin" is an Agent feature, a "Connector" is an external connection, and a "Data Integration" is a Dataset entry point. Do not substitute one for another even if their names are similar.
+
+## Whether to configure it in the organization or Project
+
+### Items managed in the organization
+
+Organization-wide external tools are managed in organization "Plugins." Even if a tool exists in the organization, Project access, sharing scope, Agent configuration, and authentication are still required separately.
+
+### Items managed in a Project
+
+Manage work-unit external tools, Datasets, and connections used by an App in the target Project. Check items such as "Data Integration," "Tool Settings," and "Connectors" shown in the Project or App settings.
+
+To add an MCP tool to a Project, you must be a Project Editor or Admin. In organizations where IAM operation controls are enabled, the required IAM permissions are also needed, including for organization-level settings. If the screen says "You need Editor or Admin permission to create tools," ask a person with permission.
+
+> Even if you can change organization settings, you cannot necessarily change external data for every Project. Confirm the owner and intended use before adding or changing anything.
+
+## Check availability conditions
+
+External tool candidates and setting screens are not necessarily always displayed. Before adding one, check the following.
+
+1. Open the correct organization and target Project or App.
+2. Confirm whether the entry point matching your purpose appears among "Plugins," "Tool Settings," "Data Integration," "MCP Servers," and "Connectors."
+3. Check disabled states, guidance, and displays about plans or features.
+4. In a Project, check Editor or Admin conditions and IAM permissions if needed.
+5. In an App, check whether installation is active, its settings screen is not read-only, and required sharing-scope functionality is available.
+
+Adding Plugins and creating custom tools are restricted by plan and feature availability. Ask the administrator about contract details.
+
+For data integrations too, the App settings tab and importing resources into a Project are displayed or executable differently according to feature availability and Project update permissions. Do not treat a missing display as meaning no configuration is needed.
+
+## What to check when adding an MCP server
+
+MCP is a setting for extending external tools that AI Agents can use through custom servers. If you can select "MCP Server" from "Add Tool" on the screen, check the following in order.
+
+1. Check whether the addition target is the organization or target Project so that you do not register it in the wrong scope.
+2. Enter "Tool Name," "Tool Description," and "Endpoint."
+3. Under "Authentication Method," select the method that matches the server requirements.
+4. For OAuth, check the destination service and the account and permissions to authorize. For a Bearer token, enter only an approved token. When registering in a Project, these credentials become shared credentials for everyone in the Project. Use a dedicated account with minimum permissions.
+5. Check the connection validation result on registration. Confirm not only that it was registered in the list but also that it can retrieve the required tools.
+6. Add it in the target Agent settings, then check the result with a permitted, small operation.
+
+MCP registration validates the URL format, detects duplicates, and detects the authentication method or validates the connection. If "MCP server is unreachable," "Failed to detect MCP server authentication," or "Failed to validate MCP server connection" appears, do not keep trying guessed URLs or authentication methods. Ask the server administrator.
+
+> A "Bearer Token" is authentication information. Do not paste it into Agent instructions, Skill content, chat, inquiries, or screen sharing. When you register an MCP server with OAuth or a Bearer token in a Project, the account used at registration becomes the shared credentials for everyone in the Project, and it is used in other members' runs no matter how carefully you operate. Register with a dedicated account that has minimum permissions, and when the owner changes, register it again with the dedicated account. For authentication ownership scope, see [Choose Between Personal Connections, Shared Connections, and Secrets](/en/platform/connections-and-secrets-guide).
+
+## Make it usable by an Agent
+
+Registering an external tool or MCP does not make existing Agents run it automatically. On the Agent edit screen, choose the intended tool or Skill under "Plugins" and check that it was saved.
+
+Datasets use a different procedure. On the Agent edit screen, select the target under "Data Integration" and choose "Apply."
+
+| Check stage | External tools and MCP | Data integrations and Datasets |
+|---|---|---|
+| Administration | In organization or Project settings, check candidates, availability conditions, authentication method, and ownership scope. | In the target Project, check the Dataset, integration source, update status, and sharing scope. |
+| Agent configuration | Add the intended tool from "Plugins." | Select the target Dataset from "Data Integration" and choose "Apply." |
+| User preparation | Check whether it is a personal or shared connection and whether the connection target has sufficient permissions. | Check Agent and Dataset use permissions and whether the information may be referenced. |
+| Operation check | Check run results with a permitted low-impact operation, such as reading. | Ask a small question whose answer is in the material, then check the reference content and answer. |
+
+Writing only a tool name or server name in Agent instructions does not complete addition, selection, authentication, or external-service permission configuration.
+
+## Common misunderstandings
+
+### Registering in the organization makes it usable by every Agent
+
+Even if a tool exists in the organization, Project, Agent, and user settings are separate. Check addition to the target Agent's "Plugins," Agent or Skill sharing scope, connection method, and the user's external-service permissions.
+
+### A data integration uses the same settings as a Plugin
+
+A data integration selects a Dataset and has a different entry point and confirmation action than "Plugins," which selects tools. To have an Agent reference material, select it in "Data Integration" and confirm both "Apply" and saving the Agent.
+
+### Registering MCP immediately makes it usable by everyone
+
+MCP server registration, addition to an Agent, and access for the Project, App, and user are separate conditions. However, when an OAuth or Bearer MCP server is registered in a Project, the registrant's authentication is shared with everyone. Users do not need to authenticate individually, but everyone operates the external service with the registrant's permissions.
+
+### Successful connection validation means business processing will succeed safely
+
+Validation checks the connection and authentication stage. Also check the run target, send and update permissions, and external-service limits.
+
+## If a setting screen is missing or setup fails
+
+If you cannot find "Plugins," "Data Integration," "MCP Servers," or the add operation, or authentication or validation fails, check the following.
+
+1. Confirm that you have not confused the organization, Project, App, or setting target.
+2. Check the plan, feature availability, App status, and displayed guidance.
+3. Check the Project role, IAM, and sharing scope.
+4. Check the authentication method and external-service access.
+5. Check Agent configuration and save results.
+6. If it remains unresolved, contact the administrator with the target, operation date and time, and displayed message. Do not send tokens or passwords.
+
+## Next articles
+
+- Choose authentication ownership scope: [Choose Between Personal Connections, Shared Connections, and Secrets](/en/platform/connections-and-secrets-guide)
+- Configure tools, Skills, and Datasets for an Agent: [Configure Tools, Skills, and Datasets for an Agent](/en/agent/tools-skills-datasets)
+- Isolate permission and authentication errors: [Permission and Authentication Errors](/en/platform/troubleshooting-auth)

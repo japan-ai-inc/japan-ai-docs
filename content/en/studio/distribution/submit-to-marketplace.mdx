@@ -1,0 +1,117 @@
+---
+title: "Submit to the Marketplace"
+description: "Before submitting an App to the Marketplace for review, prepare not only the release contents but also the listing information that users will read on the Marketplace. This oper..."
+---
+
+Before submitting an App to the Marketplace for review, prepare not only the release contents but also the listing information that users will read on the Marketplace. This operation does not list the App or start sales immediately. During review, you cannot change the submitted release or listing information, and JAPAN AI manages the start of delivery and listing after approval.
+
+It is important to check included resources, dependencies, and credentials first. Review [Constraints on Distribution Scope, Dependencies, and Authentication Settings](/en/studio/distribution/distribution-scope-dependencies-auth), and submit when the content shown to users matches the actual conditions of use. For Marketplace presentation and pre-installation considerations, also see [Choose an App on the Marketplace](/en/studio/use/choose-marketplace-app).
+
+## Related articles
+
+- [Constraints on Distribution Scope, Dependencies, and Authentication Settings](/en/studio/distribution/distribution-scope-dependencies-auth)
+- [Choose an App on the Marketplace](/en/studio/use/choose-marketplace-app)
+- [Check App Seats, Pricing, and Contract Limits](/en/platform/seats-pricing-and-limits)
+
+## Before you begin
+
+This article is for the **submission requester**. The person who can open "App publishing" in the target Studio Project and select **"Marketplace"** as the publishing destination performs this operation. Submission requires the following conditions:
+
+- JAPAN AI has enabled Marketplace publishing for the target organization.
+- You are an organization administrator or have the "Studio App: Publish" permission.
+- You are an Editor or higher in the target Project.
+- You can prepare the App name, listing information, resources to publish, home page, version, and release notes.
+- You can complete the pre-publish check.
+
+The first condition is enabled per organization by JAPAN AI and cannot be met by changing permissions within your organization. If "Marketplace" is not displayed, contact JAPAN AI. If the second or third condition is missing, ask your organization administrator.
+
+> The submission requester uses only Studio's "App publishing." JAPAN AI performs review, approval, and listing.
+
+## Prepare the information before submission
+
+In "Marketplace listing information," save listing content as a draft. The App name is shared between in-organization use and the Marketplace. Clearly provide at least the following information in the listing:
+
+| Item | Content to enter and check | Confirmed constraints |
+|---|---|---|
+| App name | A name that identifies its purpose | 1–255 characters. It cannot be changed during review or after approval. |
+| App icon | Image displayed on the Marketplace. Use "Use project icon" when needed. | PNG, JPEG, WebP, or GIF, 2 MB or less. |
+| Connector requirements | Whether connectors are shared or personal, who configures them, and the external accounts and required permissions | Actual connection values and authenticated state are not distributed. State the setup procedure and owner before use or after an update in the listing information and guidance. |
+| "Subtitle" | Short introduction displayed below the App name | Up to 120 characters. |
+| "Description" | Purpose, target users, main features, basic usage, and precautions before use | The description entered by the submission requester is 1–4,000 characters. Write release-specific differences in "Release notes," not here. |
+| "Tags" | Terms to support searching and understanding | Maximum 10, 1–32 characters each. Enter them separated by commas. Do not duplicate tags. |
+| "Images and videos" | Materials that help users understand screens and usage | Add them within the supported formats, counts, and capacity displayed on the screen. PNG, JPEG, WebP, and GIF are candidate image formats; MP4, WebM, and QuickTime are candidate video formats. Check the screen guidance for the types, counts, and capacity that you can actually add. |
+
+Descriptions are displayed as literal text. Do not assume that HTML or Markdown will change appearance; use line breaks and normal text for readability. Do not include customer information, personal information, passwords, API keys, tokens, or validation-environment URLs in images or videos.
+
+> Studio's submission screen has no field for entering Marketplace pricing, seat pricing, or a pricing structure. When determining pricing or assessing user counts and contract limits for an App with displayed pricing, do not supplement it through this submission; follow [Check App Seats, Pricing, and Contract Limits](/en/platform/seats-pricing-and-limits).
+
+## 1. Save App information and listing information
+
+1. In the correct organization and Project, open **"App publishing"** and select **"Marketplace"** as the publishing destination.
+2. Under **"App information,"** check the "App name" and icon, and save if you changed them.
+3. Under **"Marketplace listing information,"** enter the "Subtitle," "Description," "Tags," and "Images and videos."
+4. As needed, open **"Listing preview"** and check the App name, description, media order, typos, and information captured in the media.
+5. Select **"Save draft"** and check "Saved."
+
+You cannot submit while listing information is unsaved or exceeds limits. Saving entered content does not publish it to the Marketplace before approval.
+
+## 2. Check release content and run the pre-publish check
+
+1. Under **"Resources to publish"** and "Initial storage data," check what to include in the App. Include every required resource, without including unnecessary data. At least one Agent, Workflow, or Page is required. Custom Objects include only the schema and access settings, and only Storage files can be initial data. For the limits (1,000 individual selections per type; Storage initial data up to 1,000 files and 100 MB; up to 50 Objects and 500 fields) and configurations that cannot be published, see [Constraints on Distribution Scope, Dependencies, and Authentication Settings](/en/studio/distribution/distribution-scope-dependencies-auth).
+2. Under **"Home page,"** select the first screen users see when opening the App.
+3. Under **"Version and release notes,"** enter an unused version in `x.y.z` format and the changes in this version. If you have withdrawn a submission, the new version must be greater than every withdrawn version.
+4. In **"Pre-publish check,"** select **"Run check."** If there are errors or warnings, correct the target Project and resources, then select **"Recheck."** If a value that looks like a fixed ID is flagged but can be used as-is at the installation destination, you can pass it with **"Recheck as reviewed."**
+5. Check that "The pre-publish check is complete. You can submit this release for review." appears.
+
+The pre-publish check does not approve listing text; it checks whether selected resources can be safely published. Do not conclude that warnings about Pages, external connections, Secrets, or values that may be fixed IDs are harmless merely because they are displayed. Recheck distribution assumptions in [Constraints on Distribution Scope, Dependencies, and Authentication Settings](/en/studio/distribution/distribution-scope-dependencies-auth).
+
+## 3. Submit the release and listing information together
+
+1. Select **"Submit for review."**
+2. In the confirmation screen, check the App name, number of included resources, release notes, and version.
+3. When a listing-information draft exists, **"Submit the release and listing information for review."** appears. This means that the release and its listing information are submitted as the same application from the requester's Studio screen.
+4. Only if the content is correct, select **"Submit for review"** again.
+5. Check that "Submitted for review." appears, **"Publishing and listing status"** is "In review," and the target version is displayed in the review status.
+
+After submission, you cannot change that release content or listing information. If changes are required, create a new version and submit it. At submission, the current listing status does not change, and approval does not necessarily mean immediate Marketplace listing.
+
+## During review and after rejection
+
+During review, you cannot submit a new release from the same App. In "Review status," check the submission date and time, target version, and currently published version, and wait for JAPAN AI's review. If you need to stop the application, you can select **"Cancel submission"** during review. The release and cancellation history remain. A version resubmitted after a withdrawal must be greater than every withdrawn version.
+
+If rejected, check the displayed **"Rejection reason"** and separate whether the release contents or listing information needs action. The reason is displayed on the listing-information screen, and you can recreate the draft from **"Resume editing."** Proceed in the following order:
+
+1. Review the rejection reason with relevant parties, and do not change wording or settings based on assumptions.
+2. Correct Project resources, dependencies, authentication conditions, listing text, and images or videos. Do not write Secret values or credentials in listing information.
+3. Create a new version and release notes, then save the listing information.
+4. Run the pre-publish check again, and resubmit only after resolving issues.
+
+## Updates after approval
+
+When an approved version becomes generally available, customer organizations that installed the App are updated automatically. Customers cannot choose a version, and there is no rollback to a previous version. Fix problems by submitting a corrected new version.
+
+## If something does not work
+
+| Situation | Check and action |
+|---|---|
+| "Marketplace" or "Submit for review" is not displayed | Check the three conditions in "Before you begin." If Marketplace publishing is not enabled for the organization, contact JAPAN AI; if permissions are missing, ask your organization administrator. |
+| You cannot save listing information | Check required fields, character counts, tag count and duplicates, supported media formats, counts, capacity, and network status. Input may be retained, so check it without deleting it. |
+| The pre-publish check stops | Correct the displayed target resource, then check again after saving. For dependencies and authentication conditions, see [Constraints on Distribution Scope, Dependencies, and Authentication Settings](/en/studio/distribution/distribution-scope-dependencies-auth). |
+| You cannot submit a new version because review is in progress | Check whether the same App has a review in progress. Cancel submission if necessary or wait for review completion. |
+| You do not understand the rejection reason | Provide the App name, version, rejection reason, display date and time, publishing target, and corrections already made, then check with the JAPAN AI contact. Do not send credentials or confidential data. |
+
+## Completion checklist
+
+- [ ] I checked the App name, icon, subtitle, description, tags, and images and videos from the user's perspective.
+- [ ] The description and media do not contain confidential information or credentials.
+- [ ] I checked the publishing targets, dependencies, and authentication conditions in [Constraints on Distribution Scope, Dependencies, and Authentication Settings](/en/studio/distribution/distribution-scope-dependencies-auth).
+- [ ] I checked the resources to publish, home page, version, and release notes.
+- [ ] I completed the pre-publish check and reviewed warnings and errors.
+- [ ] On the confirmation screen, I checked that the release and listing information are submitted together.
+- [ ] After submission, I will check review status and understand that any required changes must be handled in a new version.
+
+## Next article
+
+- [Constraints on Distribution Scope, Dependencies, and Authentication Settings](/en/studio/distribution/distribution-scope-dependencies-auth)
+- [Choose an App on the Marketplace](/en/studio/use/choose-marketplace-app)
+- [Check App Seats, Pricing, and Contract Limits](/en/platform/seats-pricing-and-limits)

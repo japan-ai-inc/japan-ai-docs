@@ -1,0 +1,25 @@
+{
+  "title": "Workflow & Tasks",
+  "description": "Workflows & Scheduled Tasks",
+  "root": true,
+  "pages": [
+    "index",
+    "---Getting Started---",
+    "choose-execution-method",
+    "run-workflow",
+    "---Build Workflows---",
+    "workflow-nodes",
+    "workflow-triggers",
+    "workflow-variables-and-branches",
+    "test-drafts",
+    "publish-workflow",
+    "debug-run-history",
+    "---Scheduled Tasks---",
+    "scheduled-tasks",
+    "run-notifications",
+    "manage-scheduled-runs",
+    "---Specs & Troubleshooting---",
+    "specs-and-limits",
+    "troubleshooting"
+  ]
+}

@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { createMDX } from 'fumadocs-mdx/next';
+import { legacyRedirects } from './src/lib/legacy-redirects.mjs';
 
 const withMDX = createMDX();
 const repoRoot = path.resolve(import.meta.dirname, '..');
@@ -10,6 +11,9 @@ const config = {
   outputFileTracingRoot: repoRoot,
   turbopack: {
     root: repoRoot,
+  },
+  async redirects() {
+    return legacyRedirects;
   },
   async headers() {
     return [

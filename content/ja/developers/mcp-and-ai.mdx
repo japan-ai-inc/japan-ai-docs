@@ -1,0 +1,39 @@
+---
+title: Docs MCP & llms.txt（AI エージェント連携）
+description: Claude・Cursor・JAPAN AI Studio Agent などの AI クライアントから公式ドキュメントを検索・取得するための MCP エンドポイントと Markdown 配信仕様です。
+---
+
+`docs.japan-ai.co.jp` は、人間だけでなく AI エージェント・コーディングツールがそのまま最新仕様を参照できるように設計されています。
+
+## Docs MCP サーバー（Streamable HTTP）
+
+- **Endpoint**: `https://docs.japan-ai.co.jp/api/mcp`
+- **Protocol**: Model Context Protocol (Streamable HTTP JSON-RPC 2.0)
+- **Authentication**: 不要（公開ドキュメント読み取り専用）
+
+### 提供ツール
+
+| ツール名 | 説明 |
+| --- | --- |
+| `list_docs` | 言語（`ja` / `en`）や領域（`platform`, `agent`, `automation`, `studio`, `speech`, `developers`）でページ一覧を取得 |
+| `search_docs` | タイトル・概要・本文を横断してキーワード検索し、関連スニペット付きで返却 |
+| `get_doc` | 指定パス（例: `/developers/reference/sdk`）の完全な Markdown 本文を取得 |
+| `list_api_endpoints` | 本番 OpenAPI スキーマからエンドポイント（method / path / tag / summary / docsUrl）を検索 |
+
+### クライアント設定例（MCP JSON）
+
+```json
+{
+  "mcpServers": {
+    "japan-ai-docs": {
+      "url": "https://docs.japan-ai.co.jp/api/mcp"
+    }
+  }
+}
+```
+
+## Markdown & `llms.txt` エンドポイント
+
+- **サイト索引**: [`https://docs.japan-ai.co.jp/llms.txt`](/llms.txt)
+- **全文コーパス**: [`https://docs.japan-ai.co.jp/llms-full.txt`](/llms-full.txt)
+- **単一ページ Markdown**: 任意のドキュメント URL に `.md` を付与（例: `https://docs.japan-ai.co.jp/developers/reference/sdk.md`）またはリクエストヘッダー `Accept: text/markdown` を指定

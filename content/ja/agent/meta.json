@@ -1,0 +1,19 @@
+{
+  "title": "Agent",
+  "description": "対話・Agent 設計・Skills・Tools・Memory",
+  "root": true,
+  "pages": [
+    "index",
+    "---使う・作る---",
+    "chat-with-agents",
+    "create-agent",
+    "tools-skills-datasets",
+    "skills",
+    "memory-and-shared-info",
+    "test-and-improve",
+    "---仕様・トラブルシューティング---",
+    "agent-specs",
+    "skill-specs",
+    "troubleshooting-data"
+  ]
+}

@@ -36,7 +36,7 @@ const TOOLS = [
         section: {
           type: 'string',
           description:
-            'Optional top-level section filter (e.g. getting-started, use, build, development, cli, api, reference, troubleshooting).',
+            'Optional top-level domain filter: platform, agent, automation, studio, speech, developers.',
         },
       },
     },
@@ -153,7 +153,7 @@ function getApiEndpoints(): ApiEndpointRow[] {
         tag,
         summary: op.summary || '',
         operationId: op.operationId || '',
-        docsUrl: `${SITE_URL}/reference/${slugifyTag(tag)}`,
+        docsUrl: `${SITE_URL}/developers/reference/${slugifyTag(tag)}`,
       });
     }
   }

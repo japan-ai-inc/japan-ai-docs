@@ -115,7 +115,8 @@ const unknownSdkCalls = new Set();
 const unknownCliCmds = new Set();
 
 for (const { file, rel, locale } of allFiles) {
-  const isGenerated = rel.startsWith('reference/') && rel !== 'reference/index.mdx';
+  const isGenerated =
+    rel.startsWith('developers/reference/') && rel !== 'developers/reference/index.mdx';
   if (isGenerated) continue;
 
   const raw = fs.readFileSync(file, 'utf8');
