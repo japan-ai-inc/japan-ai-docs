@@ -94,7 +94,7 @@ A successful publish returns `snapshot` and `unregisteredTriggers`. `snapshot` h
 
 ## 5. Start a run and check the result
 
-The body for `POST /{workflowId}/run` is optional `inputs`. When omitted, it is an empty object. On success, it returns `runId` and `status` with 200. Only published and enabled Workflows can run. Unpublished or disabled Workflows return 403, input or definition validation errors return 400, and a missing target returns 404. On 408, use `runId` to query the result if it is available.
+The body for `POST /{workflowId}/run` is optional `inputs`. When omitted, it is an empty object. On success, it returns `runId` and `status` with 200. Only published and enabled Workflows can run. Unpublished or disabled Workflows return 403, input or definition validation errors return 400, and a missing target returns 404. If a 408 response, or a 503 response with the code `WORKFLOW_RESULT_UNAVAILABLE`, includes a `runId`, the run may have started. Do not resend it; use the `runId` to query the result.
 
 ```bash
 curl -sS -X POST 'https://api.japan-ai.co.jp/api/v1/workflows/<workflowId>/run' \
@@ -107,7 +107,7 @@ curl -sS 'https://api.japan-ai.co.jp/api/v1/workflows/runs/<runId>' \
 
 `GET /runs/{runId}` returns `runId`, `status`, and, as applicable, `outputs` and `error`. Statuses are `RUNNING`, `SUCCEEDED`, `FAILED`, `PARTIAL_SUCCEEDED`, and `STOPPED`. Query the same ID while it is `RUNNING`. An invalid ID returns 400, a missing run returns 404, and a query timeout returns 408.
 
-To wait for completion, use `POST /{workflowId}/run-and-wait`. **A timeout does not stop the run.** Query the result with the `runId` included in the 408 response, and do not resend the same run. `inputs` is optional. `timeout` is in milliseconds, defaults to 60,000, and is 1,000-300,000. This is the timeout including the request through the server-side query. The SDK and CLI cap it at 270 seconds to allow time for communication. The maximum when calling the REST API directly is 300 seconds. On 408, switch to querying the result if `runId` is available.
+To wait for completion, use `POST /{workflowId}/run-and-wait`. **A timeout does not stop the run.** Query the result with the `runId` included in the 408 response, and do not resend the same run. `inputs` is optional. `timeout` is in milliseconds, defaults to 60,000, and is 1,000-300,000. This is the timeout including the request through the server-side query. The SDK and CLI cap it at 270 seconds to allow time for communication. The maximum when calling the REST API directly is 300 seconds. On 408 or 503 (`WORKFLOW_RESULT_UNAVAILABLE`), switch to querying the result if `runId` is available. Querying the result requires the `workflow:read` scope.
 
 ## 6. When managing scheduled Tasks
 
@@ -139,7 +139,7 @@ This is a concurrent-update check value. Do not parse, generate, or round it. Pa
 | 401 or 403 | 401 means no credentials were sent (on some routes). Invalid or expired keys return 403. Check the key, Project, scope, and the key creator's access. |
 | Cannot save or publish with 409 | Retrieve the latest definition and `draftUpdatedAt` with `GET /{workflowId}`. |
 | Does not start after publishing | Check `unregisteredTriggers`, publication status, `enabled`, and connections. |
-| 408 or communication failure | Query `runId` and the run result first; do not retry before confirming. |
+| 408, 503 (`WORKFLOW_RESULT_UNAVAILABLE`), or communication failure | Query `runId` and the run result first; do not retry before confirming. |
 | 429 | Follow the response wait information, and reduce concurrency and retry frequency. |
 
 When contacting support, record the Project, Workflow ID, run ID, time, HTTP status, `requestId`, and safe error details. Do not send keys, authentication headers, Webhook Secrets, or business inputs.

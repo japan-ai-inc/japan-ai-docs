@@ -31,7 +31,7 @@ Whether to resend differs by the cause, even for the same "failure." Record the 
 | Configuration or input before invocation | Initialization exceptions and input validation errors | Correct `baseUrl`, execution mode, required values, and target ID before retrying. |
 | Rejection by an HTTP response | `statusCode` and `responseBody` | Separately check authentication, permission, input, target existence, conflicts, and usage controls. |
 | Communication or timeout | Errors without `statusCode`, `cause`, and cancellation state | Consider that server-side processing may already be complete, and avoid immediate automatic resends. |
-| Failure within a stream | The stream's `error` event | Do not finalize already received fragments as a completed result; display and record the event content. |
+| Failure within a stream | The stream's `error` event. In a Page browser, it can also be a `delta` with `error` in `raw`. | Do not finalize already received fragments as a completed result; display and record the event content. For how to detect it, see [SDK Agents: Invocation and Streaming](/en/developers/guides/sdk-agents-invoke-and-stream). |
 
 `SdkApiError` contains `message`, `statusCode`, `responseBody`, and `cause`. Do not display or save `responseBody` unmodified. The SDK 0.11.0 CLI displays the `code` intentionally returned by the API and object-type `params` along with the message, but hides other raw response bodies without `--debug`. Use `code` and the minimum necessary `params` for classification, and confirm that their values contain no personal information, Secrets, or authentication information before recording them.
 
@@ -67,17 +67,18 @@ try {
 
 `ObjectsApiError`, `StorageApiError`, `WorkflowsApiError`, and `PagesApiError` also inherit from the common type. `TurnCandidatesApiError` inherits from `AgentsApiError`. Put common processing first, and determine dedicated types only where necessary.
 
-The following failures are not `SdkApiError`. Always handle them in the `else` branch.
+When there is no HTTP response, the exception type depends on how you call the SDK. Do not use `SdkApiError` to decide the cause, and always handle the `else` branch too.
 
 | Failure | How it is received |
 |---|---|
-| Network error | An exception other than `SdkApiError` |
-| Abort (via `AbortSignal`) | An exception other than `SdkApiError`. Check with `signal.aborted`. |
+| Network error or abort (via `AbortSignal`) | Usually a module-specific error (`SdkApiError`) without `statusCode`; the original exception is in `cause`. For `agents.invoke()`, `agents.invokeStream()`, `agents.compare()`, and `platform.chat()` in a Page browser, the `TypeError` or `AbortError` arrives as is. Check for an abort with `signal.aborted`. |
+| SDK timeout | A module-specific error (`SdkApiError`) without `statusCode` |
 | Disconnection while reading a stream | An exception other than `SdkApiError` |
-| Failure of a `platform` method | An ordinary `Error` |
-| Failure of `platform.openTask()` | Not an exception; an object with `code` is returned. |
+| HTTP error from `platform.chat()` | A `PlatformApiError` (inherits from `SdkApiError`) with `statusCode` |
+| Failure of `platform.openTask()` or `platform.openAppSettings()` | Rejects with an object that has `code` and `message`. It is not an `Error`, so `instanceof Error` is `false`. Catch it with `try/catch` and check `code`. |
+| Failure of another `platform` method, or a Page runtime without the method | An ordinary `Error` |
 
-> An unsuccessful HTTP response becomes a module-specific error. The failures above have no `statusCode`. Its absence is not evidence of success or that no operation occurred.
+> An unsuccessful HTTP response becomes a module-specific error with `statusCode`. The absence of `statusCode` is not evidence of success or that no operation occurred.
 
 ## 3. Separate decisions by HTTP status
 
@@ -90,7 +91,7 @@ An API can return input deficiencies, insufficient authentication or permission,
 | 403 | Invalid key (`Invalid API key`), expired key (`API key has expired`), or insufficient scopes or operation permissions | Check the message, then the key value, expiry, and revocation, the target Project, required scopes, and permissions. |
 | 404 | The target does not exist or cannot be referenced | Check the ID, Project, environment, and sharing scope. |
 | 409 | A state conflict or concurrent operation occurred | Retrieve the current state again. |
-| 408 or timeout | The start or completion state is unknown | Check the invocation result or resources that may have been created. |
+| 408, timeout, or 503 with a `runId` | The start or completion state is unknown | Check the invocation result or resources that may have been created. |
 | 429 | Usage control or concurrent-execution control | Follow the response's wait guidance. |
 | 500s | A failure on the service or a dependency | Record identifying information and check it. |
 

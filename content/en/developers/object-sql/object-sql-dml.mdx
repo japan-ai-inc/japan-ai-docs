@@ -99,18 +99,24 @@ LIMIT 100
 
 `INSERT` requires column names and `VALUES`, and can add multiple rows. Do not use a `RETURNING` clause; check the count or row result returned by the execution path. INSERT/UPSERT is limited to 1,000 rows.
 
-<Callout type="error">
-**Be careful with how `ON CONFLICT` behaves.** When you specify `ON CONFLICT (...)`, existing records are matched on the conflict columns, but only the `VALUES` rows and the conflict columns are actually used.
+<Callout type="warn">
+**`ON CONFLICT` updates only the columns you list in `SET`.** An existing record that matches on the conflict columns is handled as follows.
 
-- The expressions in `SET` of `DO UPDATE SET ...` are not applied. On conflict, **the existing record is overwritten with all columns in `VALUES`**.
-- Even with `DO NOTHING`, on conflict **the existing record is overwritten with all columns in `VALUES`**. Do not use it if you want to keep existing records.
+- `DO UPDATE SET ...`: only the columns in `SET` are updated. A column that is in `VALUES` but not in `SET` keeps its stored value.
+- `DO NOTHING`: the existing record is not changed.
 
-To update only some columns, use `UPDATE`.
+A `SET` value can be `EXCLUDED.column` (the value from that row's `VALUES`), a literal, a `$1`-style parameter, or `column = column` to keep the stored value. A column you reference with `EXCLUDED` must also be in the `INSERT` column list. Arithmetic, functions, references to another column of the stored record, `DO UPDATE ... WHERE`, and `ON CONFLICT ON CONSTRAINT` are rejected.
 </Callout>
 
-`UPDATE` and `DELETE` require `WHERE` or `LIMIT`. If you specify `LIMIT` and the target exceeds it, processing is rejected.
+`UPDATE` and `DELETE` require `WHERE` or `LIMIT`. One statement changes at most 1,000 rows. What happens when more rows match depends on `LIMIT`.
 
-> **`UPDATE` / `DELETE` without `LIMIT` processes only an arbitrary 1,000 of the matching rows, without an error.** If more than 1,000 rows may match, repeat the same statement until the affected row count ("Affected rows (DML queries)" in the Workflow node) becomes 0.
+| `LIMIT` | When more rows match than the limit |
+|---|---|
+| None | More than 1,000 matching rows returns a 400 error, and no rows are changed. |
+| Below 1,000 | More matching rows than the number you specified returns a 400 error, and no rows are changed. |
+| 1,000 or more | Only the newest 1,000 rows are changed, and `warnings` in the response says that rows remain. |
+
+> **To process more than 1,000 rows, split the target with `WHERE`, or add `LIMIT 1000` and repeat.** Run the statement until the affected row count ("Affected rows (DML queries)" in the Workflow node) becomes 0. When you repeat an `UPDATE`, write it so that updated rows no longer match `WHERE`, for example `SET status = 'done' WHERE status = 'pending'`. Otherwise it keeps updating the same rows.
 
 Check effects before deletion and whether restoration is possible in [Object Specifications and Limits](/en/studio/build/object-specs-and-limits).
 
@@ -138,7 +144,8 @@ parameters: ["Confirmed", "target record ID", 1]
 | Syntax or semantic error | Check Object/field names, types, supported syntax, and whether there is only one statement. Do not share full SQL together with confidential information. |
 | Zero or partial results | Check WHERE, Object/record view conditions, deleted state, and LIMIT/OFFSET. |
 | Update or delete is rejected | Check update/delete rather than read permission, field- and record-level access conditions, WHERE or LIMIT, the 1,000-row maximum, and whether you are using `OR` across different fields. |
-| Only some rows are updated or deleted | `UPDATE` / `DELETE` without `LIMIT` processes up to 1,000 rows per run. Repeat until the affected row count is 0. |
+| `UPDATE` / `DELETE` fails with "matched more than 1000 rows" | More than 1,000 rows match, and no rows were changed. Narrow the target with `WHERE`, or add `LIMIT 1000` and repeat until the affected row count is 0. |
+| Only some rows are updated or deleted | With `LIMIT` of 1,000 or more, one run changes at most 1,000 rows. Check `warnings` in the response, and repeat until the affected row count is 0. |
 | A parameter error occurs in a Workflow node | Do not write `$1` directly; reference variables with `{{#node_id.variable_name#}}`. |
 | Timeout | Reduce conditions, projected columns, LIMIT, joins, and subqueries. One statement can run for up to 30 seconds, total read processing for 65 seconds, write processing for 35 seconds, and the whole request for 130 seconds. |
 | A conflict occurs or rerunning is needed | Retrieve the latest record and check the result. Do not automatically retry a write whose update status is unknown with the same conditions. |
@@ -148,8 +155,8 @@ parameters: ["Confirmed", "target record ID", 1]
 - [ ] I checked the target Project, Object, fields, and records
 - [ ] I separately checked read and write/delete permissions
 - [ ] I specified the needed WHERE, ORDER BY, and LIMIT for SELECT
-- [ ] I specified WHERE or LIMIT for UPDATE/DELETE, and when there was no LIMIT, repeated until the affected row count was 0
-- [ ] I used `ON CONFLICT` understanding that it overwrites with all columns in `VALUES`
+- [ ] I specified WHERE or LIMIT for UPDATE/DELETE, and for more than 1,000 rows, split the target or repeated with `LIMIT 1000` until the affected row count was 0
+- [ ] For `ON CONFLICT ... DO UPDATE`, I listed every column I want to update in `SET`
 - [ ] I prepared SQL or Workflow output to check counts and values before and after changes
 - [ ] I bound parameters in `$1` form without string concatenation
 - [ ] I checked the effects of deletion, rerunning, and subsequent Workflow processing

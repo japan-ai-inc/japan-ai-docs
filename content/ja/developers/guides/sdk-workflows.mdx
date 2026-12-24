@@ -120,11 +120,11 @@ if (result.status === "SUCCEEDED" || result.status === "PARTIAL_SUCCEEDED") {
 }
 ```
 
-`run()`は常に即時に戻る送信専用の呼出しではありません。タイムアウト時は`responseBody`の`runId`で`getRunResult()`を続け、直ちに再送しません。
+`run()`は常に即時に戻る送信専用の呼出しではありません。408、または`code`が`WORKFLOW_RESULT_UNAVAILABLE`の503では、実行が始まっている可能性があります。`responseBody`の`runId`で`getRunResult()`を続け、直ちに再送しません。
 
 完了まで待つだけなら、`runAndWait()`またはCLIの`run-and-wait`を使えます。SDKでは`runAndWait()`の**第2引数**で`timeoutMs`を指定し、既定は**60,000ms**、範囲は**1,000〜270,000ms**です。`createClient()`に指定したクライアント全体の`timeoutMs`は`runAndWait()`には効きません。CLIの`--timeout`は秒単位で**1〜270**です。通信の猶予時間を確保するため、REST APIを直接呼ぶ場合の上限（300秒）より短くしています。
 
-> 待機がタイムアウトしても、Workflowの実行は止まりません。サーバーは`runId`つきの408を返します。失敗と判断して再実行すると重複実行になるため、`runId`で状態を確認します。CLIは既定の出力から`runId`を除くため、必要な場合は`--debug`を付けて確認します。
+> 待機がタイムアウトしても、Workflowの実行は止まりません。サーバーは`runId`つきの408を返します。実行を始めた後に結果を取得できなかった場合は、`runId`つきの503（`WORKFLOW_RESULT_UNAVAILABLE`）を返します。どちらも失敗と判断して再実行すると重複実行になるため、`runId`で状態を確認します。CLIのエラー出力に`runId`が出るのは、最初から`--debug`を付けて実行した場合だけです。付けていなかった場合は実行し直さず、Studioの実行履歴で確認します。
 
 ```bash
 jai-studio workflows run '<workflow-id>' --input '{"documentUrl":"https://example.invalid/input.pdf"}'
@@ -168,7 +168,7 @@ await studio.scheduledTasks.update(createdTask.taskId, { disabled: true });
 | 一覧に期待するWorkflowがない | `status`、Project、`nextCursor`、Workflowが無効化（`enabled: false`）されていないかを確認します。 |
 | 保存・公開で`409`になる | 定義を再取得し、最新の`draftUpdatedAt`を使います。 |
 | 公開後にトリガーが動かない | `unregisteredTriggers`、公開状態、接続を確認します。 |
-| 実行がタイムアウトする | 実行は継続しています。`runId`を記録し、`getRunResult()`で確認します。直ちに再実行しません。 |
+| 実行が408、または503（`WORKFLOW_RESULT_UNAVAILABLE`）になる | 実行は継続している可能性があります。`runId`を記録し、`getRunResult()`で確認します。直ちに再実行しません。 |
 | 実行が403になる | キーのスコープと、Workflowが無効化されていないかを確認します。 |
 | CLIの更新・公開が失敗する | `--file`の`definition`と最新トークンを確認します。 |
 

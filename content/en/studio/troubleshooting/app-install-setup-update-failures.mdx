@@ -9,13 +9,13 @@ This page provides troubleshooting steps for when you cannot install an App, whe
 
 | Item | Rule |
 |---|---|
-| Install, uninstall, and the "Organization Apps" tab | Organization administrators, or people with the App install permission (`jai.studioapp.install`). |
+| Install, uninstall, and the "Organization Apps" tab | Organization administrators, or people with the App install permission (`jai.studioapp.install`). Uninstalling an App installed by in-organization self-install is an exception: people who can update the installed App's Project or the developer's Project do it ([details](/en/studio/use/uninstall-app)). |
 | The person who installs | Automatically becomes an App administrator (uses one seat for a paid App). |
 | Shared connections, Secrets, and members | Only App administrators can configure them. |
 | How general members start using an App | An App administrator adds them as members, or they open for the first time an App with "Publish to all organization members" enabled (free Apps), which joins them as members. |
-| Pre-installed Apps waiting for installation | Installed the first time someone selects "Open". They can also be deleted. |
+| Pre-installed Apps waiting for installation | Installed the first time someone selects "Open". "Delete" removes the App for the whole organization, and only people with permission to install Apps can do it. |
 | Updates | Apps from the Marketplace and pre-installed Apps are updated automatically after a new official version is published. You cannot choose updates or roll back. Check the current version in the App header ("v… · installation status"). |
-| How connections are used | Agents use "the runner's personal connection → the Project's shared connection → the organization-wide connection," in that order. Workflows use shared connections only. A connection declared as personal in an App does not fall back to a shared connection when there is no person running it. |
+| How connections are used | The requirements declared by the App decide it, and the rule is the same for Agents and Workflows. An App-wide connector uses the shared connection that an App administrator assigned to the App. A connection declared as personal uses the runner's personal connection. If the required connection is missing, the App does not switch to another type of connection. |
 
 ## Related articles
 

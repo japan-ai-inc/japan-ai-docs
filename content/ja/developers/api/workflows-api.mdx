@@ -94,7 +94,7 @@ curl -sS -X POST 'https://api.japan-ai.co.jp/api/v1/workflows' \
 
 ## 5. 実行を開始し、結果を確認する
 
-`POST /{workflowId}/run`の本文は任意の`inputs`です。省略時は空オブジェクトです。成功時は200で`runId`と`status`を返します。実行できるのは公開済みかつ有効なWorkflowです。未公開・無効は403、入力・定義の検証エラーは400、対象なしは404です。408時も`runId`があれば結果照会に使います。
+`POST /{workflowId}/run`の本文は任意の`inputs`です。省略時は空オブジェクトです。成功時は200で`runId`と`status`を返します。実行できるのは公開済みかつ有効なWorkflowです。未公開・無効は403、入力・定義の検証エラーは400、対象なしは404です。408、または503（`code`が`WORKFLOW_RESULT_UNAVAILABLE`）の応答に`runId`があれば、実行が始まっている可能性があります。再送せず、結果照会に使います。
 
 ```bash
 curl -sS -X POST 'https://api.japan-ai.co.jp/api/v1/workflows/<workflowId>/run' \
@@ -107,7 +107,7 @@ curl -sS 'https://api.japan-ai.co.jp/api/v1/workflows/runs/<runId>' \
 
 `GET /runs/{runId}`は`runId`、`status`、必要に応じて`outputs`と`error`を返します。状態は`RUNNING`、`SUCCEEDED`、`FAILED`、`PARTIAL_SUCCEEDED`、`STOPPED`です。`RUNNING`中は同じIDで照会します。不正なIDは400、実行なしは404、照会タイムアウトは408です。
 
-完了まで待つには`POST /{workflowId}/run-and-wait`を使います。**タイムアウトしても実行は止まりません。** 408の応答に含まれる`runId`で結果を照会し、同じ実行を再送しないでください。`inputs`は任意、`timeout`はミリ秒で既定60,000、1,000〜300,000です。送信からサーバー側照会までを含む期限です。SDKとCLIは通信の猶予時間を確保するため、上限を270秒にしています。REST APIを直接呼ぶ場合の上限は300秒です。408時は`runId`があれば結果照会へ切り替えます。
+完了まで待つには`POST /{workflowId}/run-and-wait`を使います。**タイムアウトしても実行は止まりません。** 408の応答に含まれる`runId`で結果を照会し、同じ実行を再送しないでください。`inputs`は任意、`timeout`はミリ秒で既定60,000、1,000〜300,000です。送信からサーバー側照会までを含む期限です。SDKとCLIは通信の猶予時間を確保するため、上限を270秒にしています。REST APIを直接呼ぶ場合の上限は300秒です。408、または503（`WORKFLOW_RESULT_UNAVAILABLE`）で`runId`があれば、結果照会へ切り替えます。結果照会には`workflow:read`スコープが必要です。
 
 ## 6. 予定実行タスクを扱う場合
 
@@ -139,7 +139,7 @@ Workflowの作成・公開・手動実行と、予定実行タスクの管理は
 | 401または403 | 401は認証情報がない場合（一部の経路）です。無効・期限切れのキーは403になります。キー、Project、スコープ、キー作成者のアクセスを確認します。 |
 | 409で保存・公開できない | `GET /{workflowId}`で最新定義と`draftUpdatedAt`を取り直します。 |
 | 公開後に起動しない | `unregisteredTriggers`、公開状態、`enabled`、接続を確認します。 |
-| 408または通信失敗 | `runId`と実行結果を先に照会し、確認前に再送しません。 |
+| 408、503（`WORKFLOW_RESULT_UNAVAILABLE`）、通信失敗 | `runId`と実行結果を先に照会し、確認前に再送しません。 |
 | 429 | 応答の待機情報に従い、並列数と再送頻度を下げます。 |
 
 問い合わせにはProject、Workflow ID、run ID、時刻、HTTP状態、`requestId`、安全なエラー内容を記録します。キー、認証ヘッダー、Webhook Secret、業務入力は送らないでください。

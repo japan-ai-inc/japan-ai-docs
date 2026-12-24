@@ -59,10 +59,10 @@ The defaults are the values the server applies when a flag is omitted.
 jai-studio storage list --path /reports --recursive --limit 50 --order-by updatedAt --order-direction desc --pretty
 ```
 
-If `nextCursor` in the response is not null, pass its value to the next `--cursor`.
+If `nextCursor` in the response is not null, pass its value to the next `--cursor`. Specify the same `--path`, `--recursive`, and sort order as well. If you leave them out, they return to the defaults, and you get a list from a different folder.
 
 ```text
-jai-studio storage list --cursor '<nextCursor>'
+jai-studio storage list --path /reports --recursive --limit 50 --order-by updatedAt --order-direction desc --cursor '<nextCursor>'
 ```
 
 ## 2. Retrieve file metadata and signed URLs

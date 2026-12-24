@@ -170,7 +170,7 @@ In SDK 0.11.0, when an API call fails, the CLI outputs JSON containing `error`, 
 | You get a key-not-configured or authentication error | Do not work around it by adding `--key`; check `JAI_STUDIO_API_KEY` or the actual value in the target profile, the target Project, expiration date, and scopes. Do not use the masked display. |
 | A profile cannot be found | Check its name with `jai-studio config list`, and create it with `config set` if necessary. |
 | CI waits for interactive input | Use `--key-stdin` or `JAI_STUDIO_API_KEY`. Configure it so the actual value is not output to standard output or logs. |
-| You need error details | API errors are displayed as JSON on standard error. The `requestId` needed for support inquiries is stripped from normal output, so check it with `--debug`. Because `--debug` outputs response details, use it only in a safe temporary environment and do not share its results. |
+| You need error details | API errors are displayed as JSON on standard error. The `requestId` needed for support inquiries is stripped from normal output and shown only for a command run with `--debug`. Do not repeat a create, update, or run command just to show it. Because `--debug` outputs response details, use it only in a safe temporary environment and do not share its results. |
 
 The exit code is 1 for errors or cancelled interactive input. API error output is JSON containing `error`, `statusCode`, and `details` (plain text for usage errors); response details are output only with `--debug`. In automation, separate standard output from standard error, and do not treat a nonzero exit code as success.
 

@@ -40,22 +40,25 @@ For execution modes, see [Execution Modes, Authentication, and Supported Scope](
 With `list()`, you can specify `path`, `recursive`, `limit`, `cursor`, `orderBy`, and `orderDirection`.
 
 ```ts
-const result = await studio.storage.list({
+const query = {
   path: "/reports",
   recursive: true,
   limit: 50,
   orderBy: "updatedAt",
   orderDirection: "desc",
-});
+} as const;
+const result = await studio.storage.list(query);
 
 for (const file of result.files) {
   console.log(file.fileId, file.path, file.sizeBytes);
 }
 
 if (result.nextCursor) {
-  const next = await studio.storage.list({ cursor: result.nextCursor });
+  const next = await studio.storage.list({ ...query, cursor: result.nextCursor });
 }
 ```
+
+`cursor` holds only the position. Pass the same `path`, `recursive`, and sort order for the next page. If you leave them out, they return to the defaults (directly under `/`, not recursive), and you get a list from a different folder.
 
 In the Page browser, list page size is 1–100, with a default of 50. To inspect only within a folder, use `listFolderContents()`.
 

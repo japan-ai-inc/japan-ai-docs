@@ -45,7 +45,7 @@ The default path is `/` when omitted. Paths containing `..` cannot be used, and 
 | `orderBy` | query | No | `updatedAt` | `name`, `size`, `createdAt`, or `updatedAt`. |
 | `orderDirection` | query | No | `desc` | `asc` or `desc`. |
 
-The response includes `files` (ID, name, path, size, MIME type, and dates), `folders` (ID, name, and path), the `totalCount` for this page, and `nextCursor`. If `nextCursor` is not `null`, pass the value to the next request.
+The response includes `files` (ID, name, path, size, MIME type, and dates), `folders` (ID, name, and path), the `totalCount` for this page, and `nextCursor`. If `nextCursor` is not `null`, pass the value to the next request. Pass the same `path`, `recursive`, `orderBy`, and `orderDirection` as well. If you leave them out, they return to the defaults, and you get a list from a different folder.
 
 ## 2. Upload files
 

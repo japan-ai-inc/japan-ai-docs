@@ -116,19 +116,28 @@ let text = "";
 for await (const event of studio.agents.invokeStream(agentId, {
   prompt: "箇条書きで要約してください",
 })) {
-  if (event.type === "delta") {
-    text += event.content;
-    renderText(text);
-    if (event.imageAsset) renderImage(event.imageAsset.url);
-    if (event.file) renderFile(event.file.name, event.file.url);
-    if (event.finishReason) markCompleted(event.finishReason);
-  } else {
+  if (event.type === "error") {
     showAgentError(event.text ?? event.code ?? "ストリーム中にエラーが発生しました");
+    break;
   }
+  // Page内では、Agentの失敗がdeltaのraw.errorとして届きます。
+  if ((event.raw as { error?: unknown }).error) {
+    showAgentError("ストリーム中にエラーが発生しました");
+    break;
+  }
+  text += event.content;
+  renderText(text);
+  if (event.imageAsset) renderImage(event.imageAsset.url);
+  if (event.file) renderFile(event.file.name, event.file.url);
+  if (event.finishReason) markCompleted(event.finishReason);
 }
 ```
 
-`delta`には`responseId`、`content`、`finishReason`、必要に応じて`sessionId`、`imageAsset`、`file`があります。`imageUrl`は互換用の別名です。`error`イベントでは、それまでの本文を成功結果として確定しません。開始前の認証・HTTP・入力の失敗は`AgentsApiError`になります。ネットワークエラー、中断（abort）、ストリーム読取り中の切断は`AgentsApiError`以外の例外になるため、ループを`try/catch`で囲み、両方を処理します。
+`delta`には`responseId`、`content`、`finishReason`、必要に応じて`sessionId`、`imageAsset`、`file`があります。`imageUrl`は互換用の別名です。`error`イベントでは、それまでの本文を成功結果として確定しません。
+
+> **Pageのブラウザでは、`finishReason`だけで正常終了と判定しないでください。** SDK 0.12.0までは、Agentが途中で失敗しても`error`イベントにならず、本文が空で`finishReason`が`"stop"`の`delta`として届きます。正常な完了と区別するため、上の例のように`event.raw`の`error`を先に確認します。
+
+開始前の認証・HTTP・入力の失敗は`AgentsApiError`になります。ネットワークエラーと中断（abort）は、Project APIキーを使う直接呼出しでは`statusCode`のない`AgentsApiError`、Pageのブラウザでは`AgentsApiError`以外の例外になります。ストリーム読取り中の切断は、どちらでも`AgentsApiError`以外の例外です。ループを`try/catch`で囲み、両方を処理します。
 
 ## Pageのブラウザで回答比較を行う
 

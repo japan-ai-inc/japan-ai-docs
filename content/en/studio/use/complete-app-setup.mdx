@@ -12,7 +12,7 @@ After installing the app, prepare the necessary connections, secret information,
 | App-wide connections (shared connections), Project Secrets, members | App administrators only (the installer automatically becomes an App administrator) |
 | "Publish to all organization members" (free Apps only) | App administrators |
 | Personal connections | Each user |
-| Uninstalling the App | Organization administrators (ADMIN), or users with the `jai.studioapp.install` permission |
+| Uninstalling the App | Organization administrators (ADMIN), or users with the `jai.studioapp.install` permission. For an App installed by in-organization self-install, people who can update the installed App's Project or the developer's Project ([details](/en/studio/use/uninstall-app)) |
 
 Detailed procedures for registering/changing connections, operating Secrets, and adding members are covered in each management article. Not all apps require the same settings. Follow the displayed requirements and app-specific instructions and proceed only with the necessary items.
 ## Before you start
@@ -48,15 +48,14 @@ First, separate the common settings and the user's own settings.
 | Project Secret | Is the secret information required by the app assigned to the specified item? | App administrator |
 | Members and access rights | Who can open the app and what actions they can take | App administrator |
 | App-specific preparations | Is it necessary to specify target data, storage location, business conditions, etc.? | Person in charge specified in app-specific instructions |
-Even if you use the same external service, personal and app common connections are not interchangeable. The connection used is determined by these rules:
+Even if you use the same external service, personal and app common connections are not interchangeable. In an installed App, the requirements declared by the App decide which connection is used. The rule is the same for Agents and Workflows.
 
-| How it runs | Connection used |
+| App requirement | Connection used |
 |---|---|
-| Agent (run by a person) | The runner's personal connection → shared connection → organization-wide connection, in that order |
-| Workflow (including scheduled runs and triggers) | Shared connections only |
-| Connection declared as "personal" by the App | The runner's personal connection. Even when there is no person running it, it does not fall back to a shared connection |
+| App-wide connector | Only the shared connection that an App administrator assigned to this App |
+| Connection declared as "personal" by the App | Only the runner's personal connection. Even when there is no person running it, it does not fall back to a shared connection |
 
-Apps that use automatic execution therefore require shared connections to be configured. Don't assume that just because your connection is working, other users or apps have a common connection ready.
+**If an assignment or a personal connection is missing, no other connection is used instead.** Unlike an Agent in an ordinary Project, an App with no shared connection assigned does not use the runner's personal connection or the organization-wide connection. Apps that use automatic execution require shared connections to be configured. Don't assume that just because your connection is working, other users or apps have a common connection ready.
 ## 3. Arrange App common connections and secrets
 ### Check App common connections
 Review the App Common Requirements under Connectors and have an App administrator set up the required connections.

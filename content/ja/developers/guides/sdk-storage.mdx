@@ -40,22 +40,25 @@ Studio SDKの`storage`は、ProjectのStorageでファイルとフォルダを�
 `list()`では`path`、`recursive`、`limit`、`cursor`、`orderBy`、`orderDirection`を指定できます。
 
 ```ts
-const result = await studio.storage.list({
+const query = {
   path: "/reports",
   recursive: true,
   limit: 50,
   orderBy: "updatedAt",
   orderDirection: "desc",
-});
+} as const;
+const result = await studio.storage.list(query);
 
 for (const file of result.files) {
   console.log(file.fileId, file.path, file.sizeBytes);
 }
 
 if (result.nextCursor) {
-  const next = await studio.storage.list({ cursor: result.nextCursor });
+  const next = await studio.storage.list({ ...query, cursor: result.nextCursor });
 }
 ```
+
+`cursor`が表すのは取得位置だけです。次のページでも、`path`、`recursive`、並び順を同じ値で渡します。省略すると既定値（`/`直下、非再帰）に戻り、別のフォルダの一覧が返ります。
 
 Pageのブラウザでは、一覧のページサイズは1〜100、未指定時は50です。フォルダ内だけを調べる場合は`listFolderContents()`を使います。
 
