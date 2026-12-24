@@ -87,13 +87,15 @@ New resource identifiers are created at the installation destination, so impleme
 
 A release can show the installation destination the requirements for credentials, but it does not duplicate the provider's credentials themselves. Design shared credentials and credentials set per user separately.
 
-The connection used at run time is determined as follows.
+The connection used at run time differs between the source Project and an installed App.
 
 | What runs | Connection used |
 |---|---|
-| An Agent in a Project | The first found in this order: the executing user's personal connection → the Project's shared connection → the organization-wide connection |
-| A Workflow | Shared connections only (the executing user's personal connection is not used) |
-| A connection declared as personal in an App | The executing user's personal connection. Even in automatic execution with no executing user, it does not fall back to a shared connection |
+| An Agent in an ordinary Project, such as the source Project | The first found in this order: the executing user's personal connection → the Project's shared connection → the organization-wide connection |
+| Installed App: a connection declared as shared | The shared connection assigned to that App at the installation destination. If none is assigned, it does not switch to a personal or organization-wide connection |
+| Installed App: a connection declared as personal | The executing user's personal connection. Even in automatic execution with no executing user, it does not switch to a shared connection |
+
+In an installed App, the rules are the same for Agents and Workflows. An Agent that worked with your personal connection in the source Project does not work at the installation destination until the declared type of connection is ready.
 
 If automatic execution uses an external service, declare that connector as shared and configure a shared connection at the installation destination.
 

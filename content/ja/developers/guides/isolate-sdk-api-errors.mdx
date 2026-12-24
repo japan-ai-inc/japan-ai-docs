@@ -61,8 +61,8 @@ description: "このページは、Studio SDKまたは公開APIの呼び出し�
 | 429、または待機を求める応答 | 利用制御または同時実行制御に到達した | `retryAfterSeconds`など応答の待機案内を確認し、並列数と再送頻度を下げます。CLIの通常の出力では`retryAfterSeconds`が除去されます。固定の待機秒数や連続再試行を実装しません。 | [API／SDK共通のエラー・タイムアウト・制限](/developers/guides/api-sdk-errors-timeouts-limits) |
 | 500台、ネットワークエラー、`statusCode`がない | サービス・依存先・通信・応答解析・クライアント中止（abort）・ストリームの読み取り中断・SDKタイムアウトの可能性。`SdkApiError`以外の例外のこともある | `cause`、開始・終了時刻、実行環境を記録します。`statusCode`がないことを未実行の証拠にせず、対象の状態を照会してから限定的な再試行または問い合わせを判断します。 | [API／SDK共通のエラー・タイムアウト・制限](/developers/guides/api-sdk-errors-timeouts-limits) |
 | `Request timed out`、操作後に結果が分からない | クライアント側の期限到達。サーバー側で開始・完了済みの可能性がある | `timeoutMs`、中止の有無、対象リソースや実行結果を確認します。クライアント全体の`timeoutMs`はagents、pages、`runAndWait`には効きません。作成・更新・実行は重複しないと確認できるまで同じ要求を送らず、読み取りと同じ再試行方針にしません。 | [API／SDK共通のエラー・タイムアウト・制限](/developers/guides/api-sdk-errors-timeouts-limits) |
-| CLIが終了コード1で終わる、CIで失敗する | CLI設定、接続先、キー、コマンド引数、API応答のいずれかで失敗 | 標準エラー出力の安全な要約と終了コードを保存します。`config show`でプロファイル名・接続先・マスク済みキーを確認し、`--debug`は共有しない一時環境だけで使います。通常の出力では`requestId`や`runId`が除去されるため、必要な場合は`--debug`で確認します。 | [CLIの設定・プロファイル](/developers/cli/cli-config-and-profiles) |
-| `workflows run-and-wait`がタイムアウトして終了コード1で終わる | CLIの待機時間が切れただけで、Workflowの実行は続いている。サーバーは`runId`つきの408を返すが、CLIの通常の出力では`runId`が除去される | 同じコマンドを再実行すると**重複実行**になります。`--debug`で`runId`を確認し、`workflows status`で状態・出力を取得します。 | [CLI：Workflows](/developers/cli/cli-workflows) |
+| CLIが終了コード1で終わる、CIで失敗する | CLI設定、接続先、キー、コマンド引数、API応答のいずれかで失敗 | 標準エラー出力の安全な要約と終了コードを保存します。`config show`でプロファイル名・接続先・マスク済みキーを確認し、`--debug`は共有しない一時環境だけで使います。通常の出力では`requestId`や`runId`が除去されます。確認のために`--debug`を付けて再実行するのは、読み取り系のコマンドだけにします。作成・更新・実行のコマンドは、処理が重複するおそれがあります。 | [CLIの設定・プロファイル](/developers/cli/cli-config-and-profiles) |
+| `workflows run-and-wait`がタイムアウトして終了コード1で終わる | CLIの待機時間が切れただけで、Workflowの実行は続いている。サーバーは`runId`つきの408を返すが、CLIの通常の出力では`runId`が除去される | 同じコマンドを再実行すると、`--debug`を付けた場合も**重複実行**になります。最初から`--debug`を付けていた場合は、そのエラー出力の`runId`を使い、`workflows status`で状態・出力を取得します。付けていなかった場合は、Studioの実行履歴で確認します。 | [CLI：Workflows](/developers/cli/cli-workflows) |
 | `pages deploy`で更新したつもりが、新しいPageが作成された | `--page-id`なしで`./dist`などのビルド出力フォルダーをデプロイし、Page IDを保存した`.jai-studio/page.json`が再ビルドで消えていた | 更新用のスクリプトでは常に`--page-id`を指定します。 | [Pageをローカル確認してデプロイする](/developers/guides/local-preview-and-deploy-page) |
 
 ## 実行モード・接続先を先に固定する
@@ -88,13 +88,12 @@ const studio = createClient({
 
 ## HTTP応答・タイムアウト・再試行を分ける
 
-SDKのモジュール固有エラーは`SdkApiError`を継承します。HTTP応答がある場合は`statusCode`、応答本文（`requestId`を含む）、原因例外を安全に扱える範囲で分類します。次は`SdkApiError`以外の形で届くため、別に扱います。
+SDKのモジュール固有エラーは`SdkApiError`を継承します。HTTP応答がある場合は`statusCode`、応答本文（`requestId`を含む）、原因例外を安全に扱える範囲で分類します。次の失敗は型が一定ではないため、`SdkApiError`かどうかだけで原因を判断しません。
 
-- ネットワークエラー
-- `AbortSignal`による中断（abort）。`signal.aborted`で判定します。
-- ストリームの読み取り中断
-- `platform.*`が投げる通常の`Error`
-- `openTask`が返す`{code}`オブジェクト（例外ではなく戻り値）
+- ネットワークエラーと、`AbortSignal`による中断（abort）。通常は`statusCode`のない`SdkApiError`で、元の例外が`cause`に入ります。PageのブラウザでのAgentの実行と`platform.chat()`では、`SdkApiError`以外の例外です。中断は`signal.aborted`で判定します。
+- ストリームの読み取り中断。`SdkApiError`以外の例外です。
+- `platform`のメソッドがない場合などの、通常の`Error`
+- `platform.openTask()`と`platform.openAppSettings()`のreject。`{ code, message }`形式のオブジェクトで、`Error`ではありません。
 
 SDKの通常の既定タイムアウトは30秒です。クライアント全体の`timeoutMs`はagents、pages、`runAndWait`には効きません（`runAndWait`のtimeoutは第2引数で指定します）。直接モードのストリームはレスポンスヘッダーの受信後はタイムアウトの対象外のため、全体の時間は`AbortSignal`で制限します。
 

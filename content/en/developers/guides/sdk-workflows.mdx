@@ -120,11 +120,11 @@ if (result.status === "SUCCEEDED" || result.status === "PARTIAL_SUCCEEDED") {
 }
 ```
 
-`run()` is not always a send-only call that returns immediately. On timeout, continue with `getRunResult()` using the `runId` in `responseBody`; do not immediately resend it.
+`run()` is not always a send-only call that returns immediately. On 408, or on 503 with the code `WORKFLOW_RESULT_UNAVAILABLE`, the run may have started. Continue with `getRunResult()` using the `runId` in `responseBody`; do not immediately resend it.
 
 If you only need to wait for completion, use `runAndWait()` or the CLI's `run-and-wait`. In the SDK, specify `timeoutMs` in the **second argument** of `runAndWait()`; it defaults to **60,000ms**, with a range of **1,000–270,000ms**. The client-wide `timeoutMs` passed to `createClient()` does not apply to `runAndWait()`. The CLI's `--timeout` is in seconds, with a range of **1–270**. This is shorter than the limit for direct REST API calls (300 seconds) to allow time for communication.
 
-> Even if waiting times out, the Workflow run does not stop. The server returns 408 with a `runId`. Treating it as a failure and running again causes a duplicate run, so check the status with the `runId`. The CLI removes `runId` from its default output; add `--debug` when you need it.
+> Even if waiting times out, the Workflow run does not stop. The server returns 408 with a `runId`. If it could not get the result after starting the run, it returns 503 (`WORKFLOW_RESULT_UNAVAILABLE`) with a `runId`. Treating either as a failure and running again causes a duplicate run, so check the status with the `runId`. The CLI shows the `runId` in its error output only if you ran the command with `--debug` from the start. If you did not, do not run it again; check Studio's run history.
 
 ```bash
 jai-studio workflows run '<workflow-id>' --input '{"documentUrl":"https://example.invalid/input.pdf"}'
@@ -168,7 +168,7 @@ It does not. Saving a draft and publishing are separate. For the published versi
 | The expected Workflow is not in the list | Check `status`, the Project, `nextCursor`, and whether the Workflow is disabled (`enabled: false`). |
 | You get `409` when saving or publishing | Retrieve the definition again and use the latest `draftUpdatedAt`. |
 | A trigger does not run after publishing | Check `unregisteredTriggers`, publishing status, and connections. |
-| A run times out | The run continues. Record `runId` and check with `getRunResult()`. Do not run it again immediately. |
+| A run returns 408, or 503 (`WORKFLOW_RESULT_UNAVAILABLE`) | The run may still be in progress. Record `runId` and check with `getRunResult()`. Do not run it again immediately. |
 | A run returns 403 | Check the key's scopes and whether the Workflow is disabled. |
 | A CLI update or publish fails | Check the `definition` in `--file` and the latest token. |
 

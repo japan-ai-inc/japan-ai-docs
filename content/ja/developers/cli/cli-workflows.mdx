@@ -173,7 +173,7 @@ jai-studio workflows run <workflowId> [--input <json>]
 jai-studio workflows run <workflowId> --input '{"documentUrl":"https://example.invalid/input.pdf"}'
 ```
 
-結果JSONの`runId`を記録し、`status`で状態・出力を取得します。再送前に取得済みの`runId`を確認してください。
+結果JSONの`runId`を記録し、`status`で状態・出力を取得します。再送前に取得済みの`runId`を確認してください。`run`が408、または503（`WORKFLOW_RESULT_UNAVAILABLE`）で失敗した場合も、実行が始まっている可能性があります。再実行せず、下記の「失敗した実行を確認する」に従います。
 
 ### `run-and-wait`
 
@@ -194,11 +194,19 @@ jai-studio workflows run-and-wait <workflowId> --input '{"query":"確認"}' --ti
 ```
 
 <Callout type="warn">
-**タイムアウトしても実行は止まりません。** `--timeout`を過ぎると、サーバーは`runId`つきの408を返しますが、Workflowの実行は続きます。CLIの通常のエラー出力では`runId`が除去され、`--debug`を付けた場合だけ表示されます。終了コード1だけを見て`run-and-wait`を再実行すると、**同じWorkflowが重複して実行されます**。
+**タイムアウトしても実行は止まりません。** `--timeout`を過ぎると、サーバーは`runId`つきの408を返しますが、Workflowの実行は続きます。CLIの通常のエラー出力では`runId`が除去され、そのコマンドに`--debug`を付けていた場合だけ表示されます。終了コード1だけを見て`run-and-wait`を再実行すると、**同じWorkflowが重複して実行されます**。
 
-- 長時間かかるWorkflowは`run`で開始し、返った`runId`を`status`で照会します。
-- `run-and-wait`がタイムアウトした場合は再実行せず、`--debug`で`runId`を確認するか、Studioの実行履歴で実行状況を確認します。
+長時間かかるWorkflowは`run`で開始し、返った`runId`を`status`で照会します。
 </Callout>
+
+#### 失敗した実行を確認する
+
+`run`または`run-and-wait`が408、または503（`WORKFLOW_RESULT_UNAVAILABLE`）で失敗した場合は、次のように確認します。
+
+- **`--debug`を付けて実行していた場合**：そのときのエラー出力にある`runId`を使い、`status`で照会します。
+- **`--debug`を付けていなかった場合**：Studioの実行履歴で実行状況を確認します。`runId`を後からCLIで取り出すことはできません。
+
+`runId`を表示するために、`--debug`を付けて実行し直さないでください。Workflowがもう一度実行されます。
 
 ### `status`（実行結果）
 
@@ -244,8 +252,8 @@ jai-studio scheduled-tasks delete <taskId>
 | `--file`で失敗する | `graph`、保存した`.definition`、最新の`draftUpdatedAt`を確認します。 |
 | 保存・公開が競合する | `get`で定義を取り直し、最新の`draftUpdatedAt`を使います。 |
 | 入力JSONまたはタイムアウトが不正 | 引用符、JSON、`--timeout`が1〜270の整数であることを確認します。 |
-| `run-and-wait`がタイムアウトした（終了コード1） | 実行は続いています。再実行せず、`--debug`で`runId`を確認して`status`で照会するか、実行履歴を確認します。 |
-| エラー詳細が不足する | 対象ID、CLI版、時刻、エラーJSONを記録します。`requestId`や`runId`は通常の出力から除去されるため、必要な場合だけ安全な環境で`--debug`を使います。 |
+| `run`・`run-and-wait`が408、または503（`WORKFLOW_RESULT_UNAVAILABLE`）で失敗した（終了コード1） | 実行は続いている可能性があります。再実行せず、「失敗した実行を確認する」に従って確認します。 |
+| エラー詳細が不足する | 対象ID、CLI版、時刻、エラーJSONを記録します。`requestId`や`runId`は通常の出力から除去されます。`--debug`で確認できるのは、再実行しても影響のない読み取り系のコマンドだけです。`run`や`publish`などは、表示のために実行し直しません。 |
 
 ## チェックリスト
 

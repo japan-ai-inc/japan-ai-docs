@@ -173,7 +173,7 @@ jai-studio workflows run <workflowId> [--input <json>]
 jai-studio workflows run <workflowId> --input '{"documentUrl":"https://example.invalid/input.pdf"}'
 ```
 
-Record the `runId` in the result JSON and use `status` to retrieve its state and output. Check an already retrieved `runId` before resending.
+Record the `runId` in the result JSON and use `status` to retrieve its state and output. Check an already retrieved `runId` before resending. If `run` fails with 408 or 503 (`WORKFLOW_RESULT_UNAVAILABLE`), the run may have started. Do not run it again; follow "Check a failed run" below.
 
 ### `run-and-wait`
 
@@ -194,11 +194,19 @@ jai-studio workflows run-and-wait <workflowId> --input '{"query":"Check"}' --tim
 ```
 
 <Callout type="warn">
-**A timeout does not stop the run.** When `--timeout` elapses, the server returns 408 with a `runId`, but the Workflow keeps running. Normal CLI error output strips the `runId`; it is shown only with `--debug`. If you rerun `run-and-wait` just because the exit code is 1, **the same Workflow runs twice**.
+**A timeout does not stop the run.** When `--timeout` elapses, the server returns 408 with a `runId`, but the Workflow keeps running. Normal CLI error output strips the `runId`; it is shown only if that command had `--debug`. If you rerun `run-and-wait` just because the exit code is 1, **the same Workflow runs twice**.
 
-- For long-running Workflows, start with `run` and query the returned `runId` with `status`.
-- If `run-and-wait` times out, do not rerun it. Check the `runId` with `--debug`, or check the run status in Studio's run history.
+For long-running Workflows, start with `run` and query the returned `runId` with `status`.
 </Callout>
+
+#### Check a failed run
+
+If `run` or `run-and-wait` fails with 408 or 503 (`WORKFLOW_RESULT_UNAVAILABLE`), check it as follows.
+
+- **If you ran it with `--debug`**: use the `runId` in that error output and query it with `status`.
+- **If you ran it without `--debug`**: check the run status in Studio's run history. The CLI cannot retrieve the `runId` afterwards.
+
+Do not run the command again with `--debug` just to see the `runId`. That runs the Workflow again.
 
 ### `status` (run result)
 
@@ -244,8 +252,8 @@ The create JSON requires `name`, `workflowId`, and `triggerTime`. For repetition
 | `--file` fails | Check `graph`, the saved `.definition`, and the latest `draftUpdatedAt`. |
 | Saving or publishing conflicts | Retrieve the definition again with `get` and use the latest `draftUpdatedAt`. |
 | Input JSON or timeout is invalid | Check quotes, JSON, and that `--timeout` is an integer from 1 to 270. |
-| `run-and-wait` timed out (exit code 1) | The run is still continuing. Do not rerun it; check the `runId` with `--debug` and query it with `status`, or check the run history. |
-| Error details are insufficient | Record the target ID, CLI version, time, and error JSON. Because `requestId` and `runId` are stripped from normal output, use `--debug` in a safe environment only when necessary. |
+| `run` or `run-and-wait` failed with 408 or 503 (`WORKFLOW_RESULT_UNAVAILABLE`) (exit code 1) | The run may still be in progress. Do not rerun it; follow "Check a failed run." |
+| Error details are insufficient | Record the target ID, CLI version, time, and error JSON. `requestId` and `runId` are stripped from normal output. Repeat a command with `--debug` only if it reads data and is safe to repeat. Do not repeat commands such as `run` or `publish` just to show them. |
 
 ## Checklist
 

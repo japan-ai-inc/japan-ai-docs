@@ -116,6 +116,10 @@ Normal conversations do not necessarily have the same "Approve" button or plan-s
 
 > From the agreed plan, execute only creation of the Agent. The target is this test Project. Do not delete existing resources, send externally, update CRM, or register automatic execution. After completion, list the created targets and tests not performed.
 
+<Callout type="warn">
+**Asking to change a published Workflow can also update the published version.** By default, when Studio Assistant saves a Workflow in a Project, the published version is updated together with the draft. After that, [you cannot return to the earlier published version](/en/automation/publish-workflow). To keep the published version, write "Save only to the draft, and do not update the published version" in your request, and check the publication status after saving.
+</Callout>
+
 If missing connections or permissions are indicated, prepare them through the official configuration procedure. Do not paste confidential values into the conversation or grant unintentionally broad permissions to avoid errors.
 
 ## 5. Verify changes, not only responses
@@ -133,7 +137,7 @@ How resources are displayed varies by screen settings. Do not conclude that regi
 | Example target | What to check |
 |---|---|
 | Agent | Whether the name, instructions, reference information, and tools are intended, and whether it can respond to test requests |
-| Workflow | Whether processing order, inputs and outputs, branches, and external operations follow the plan; distinguish draft testing from publication status |
+| Workflow | Whether processing order, inputs and outputs, branches, and external operations follow the plan; whether the published version was also updated when you meant to change only the draft |
 | Object and Storage | Whether destinations, fields and data, and files are correct, and whether test data is not mixed into production use |
 | Page | Whether not only source creation but also registration, startup, display, and required business operations can be checked; also check publication status and viewing scope |
 | External integrations and automatic execution | Whether the connection destination, execution actor, sending and update targets, and start conditions are within the agreed scope |

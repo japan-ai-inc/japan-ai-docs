@@ -116,19 +116,28 @@ let text = "";
 for await (const event of studio.agents.invokeStream(agentId, {
   prompt: "Summarize in bullet points",
 })) {
-  if (event.type === "delta") {
-    text += event.content;
-    renderText(text);
-    if (event.imageAsset) renderImage(event.imageAsset.url);
-    if (event.file) renderFile(event.file.name, event.file.url);
-    if (event.finishReason) markCompleted(event.finishReason);
-  } else {
+  if (event.type === "error") {
     showAgentError(event.text ?? event.code ?? "An error occurred during streaming");
+    break;
   }
+  // Inside a Page, an Agent failure arrives as raw.error on a delta.
+  if ((event.raw as { error?: unknown }).error) {
+    showAgentError("An error occurred during streaming");
+    break;
+  }
+  text += event.content;
+  renderText(text);
+  if (event.imageAsset) renderImage(event.imageAsset.url);
+  if (event.file) renderFile(event.file.name, event.file.url);
+  if (event.finishReason) markCompleted(event.finishReason);
 }
 ```
 
-A `delta` has `responseId`, `content`, `finishReason`, and, as needed, `sessionId`, `imageAsset`, and `file`. `imageUrl` is a compatibility alias. For an `error` event, do not finalize preceding text as a successful result. Authentication, HTTP, and input failures before streaming starts become `AgentsApiError`. Network errors, aborts, and disconnections while reading the stream are thrown as exceptions other than `AgentsApiError`, so wrap the loop in `try/catch` and handle both.
+A `delta` has `responseId`, `content`, `finishReason`, and, as needed, `sessionId`, `imageAsset`, and `file`. `imageUrl` is a compatibility alias. For an `error` event, do not finalize preceding text as a successful result.
+
+> **In a Page browser, do not treat `finishReason` alone as success.** Up to SDK 0.12.0, an Agent that fails partway does not produce an `error` event. It arrives as a `delta` with empty content and `finishReason: "stop"`. To tell it apart from normal completion, check `error` in `event.raw` first, as in the example above.
+
+Authentication, HTTP, and input failures before streaming starts become `AgentsApiError`. Network errors and aborts become an `AgentsApiError` without `statusCode` in direct calls with a Project API key, and an exception other than `AgentsApiError` in a Page browser. A disconnection while reading the stream is an exception other than `AgentsApiError` in both. Wrap the loop in `try/catch` and handle both.
 
 ## Compare responses in the Page browser
 

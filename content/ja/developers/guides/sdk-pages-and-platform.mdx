@@ -92,13 +92,16 @@ if (!context) {
   showUnavailableMessage();
 } else {
   showCurrentUser(context.userName);
-  const result = await studio.platform.openTask(
-    [{ orderId: "42" }],
-    "この注文を確認してください"
-  );
-  // 失敗時は例外ではなく code を持つオブジェクトが返ります。
-  if ("code" in result) showTaskError(result.code);
-  else console.log(result.roomId);
+  try {
+    const { roomId } = await studio.platform.openTask(
+      [{ orderId: "42" }],
+      "この注文を確認してください"
+    );
+    console.log(roomId);
+  } catch (error) {
+    // Error ではなく { code, message } で reject されます。
+    showTaskError((error as { code?: string }).code);
+  }
 }
 ```
 
@@ -114,7 +117,7 @@ SDK 0.7.0以降では、`platform.openAppSettings(tab?)`で、このPage上に�
 await studio.platform.openAppSettings("connectors");
 ```
 
-インストール済みAppのPage以外では呼出しが失敗します。`isAvailable()`が`true`であっても、SDK 0.7.0以降を使っているか、インストール済みAppのPageかを確認してください。`platform`のメソッドの失敗は、`SdkApiError`ではなく通常の`Error`として投げられます。
+インストール済みAppのPage以外では呼出しが失敗します。`isAvailable()`が`true`であっても、SDK 0.7.0以降を使っているか、インストール済みAppのPageかを確認してください。`openTask()`と`openAppSettings()`の失敗は`{ code, message }`形式のオブジェクトでrejectされるため、`instanceof Error`は`false`です。Page実行環境にこれらのメソッドがない場合は、通常の`Error`になります。どちらも`try/catch`で受け取ります。
 
 ## よくある誤解
 

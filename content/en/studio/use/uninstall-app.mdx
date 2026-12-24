@@ -12,7 +12,7 @@ If your goal is to resolve a configuration error or update issue, first see [Com
 ## Before you begin
 
 - Check the target organization, App, and provider. Avoid confusing it with an App of the same name or the developer's Project.
-- You have approval to end use of the App. Only organization administrators (ADMIN) or users with the `jai.studioapp.install` permission can uninstall.
+- You have approval to end use of the App. Who can uninstall depends on the installation method; check the table below.
 - Tell users about the planned end date and check whether any in-progress work or handover remains.
 - Check the storage location for necessary data, files, and deliverables, and the scope you are permitted to save.
 - Check how to handle automatic execution, notifications, calls from other systems, and other items affected by ending use.
@@ -36,11 +36,14 @@ Being able to open an App, change App settings, and uninstall an organization's 
 
 | Operation | Who can do it |
 |---|---|
-| Uninstall, view the "Organization Apps" tab | Organization administrators (ADMIN), or users with the `jai.studioapp.install` permission |
+| Uninstall an App installed from the Marketplace, view the "Organization Apps" tab | Organization administrators (ADMIN), or users with the `jai.studioapp.install` permission |
+| Uninstall an App installed by in-organization self-install | People who can view and update the installed App's Project or the developer's Project (such as Project administrators and editors). The `jai.studioapp.install` permission alone is not enough |
 | Configure shared connections, Secrets, and members | App administrators only |
 | Open and use the App | App members |
 
-Even App administrators cannot uninstall without the organization permission above. In that case, ask someone who has it.
+For an App installed from the Marketplace, even App administrators cannot uninstall without the organization permission above. In that case, ask someone who has it.
+
+**An App installed by self-install can be uninstalled by an editor of either Project, even if they are not an organization administrator.** To prevent the App from being ended by mistake, check who has the editor role or higher in both the installed App and the developer's Project.
 
 ## 2. Complete handover before deletion
 
@@ -100,13 +103,20 @@ To cancel before confirming, select "Cancel." **Closing the screen after a reque
 
 In-organization self-install also has an uninstall action for the installed App. However, it follows a management path different from Marketplace installations, so do not describe required permissions or data handling as the same.
 
-1. Open the **installed App** you want to end, not the developer's Project.
-2. Select "Uninstall" displayed in the Apps-list menu or App settings.
+Where you uninstall depends on which Project you can update.
+
+| Project you can update | Where to uninstall |
+|---|---|
+| The installed App's Project | "Uninstall" in the App settings of the installed App. App administrators can also use the menu in the Apps list |
+| Only the developer's Project | "Uninstall app" in the developer's Project, under "Project Settings" > "App publishing" > "App in this organization". You do not need to be able to open the installed App |
+
+1. Check that the App you want to end is the **installed App**, not the developer's Project.
+2. In the place shown in the table above, select "Uninstall" or "Uninstall app."
 3. Check the App name on the confirmation screen and guidance with the following meaning:
    - The installed App and its access permissions will be deleted.
    - The developer's Project remains.
    - Existing retention rules apply to customer data.
-4. After checking necessary data saving and handover, enter the requested App name and confirm.
+4. After checking necessary data saving and handover, confirm. If you are asked for the App name, enter it.
 5. After returning to the Apps list, check the current status as well.
 
 "The developer's Project remains" does not mean data or settings added by the installing organization return to the developer. If the targets of retention rules, storage locations, or scope available for later reference are unclear, check with the person in charge before confirming.
@@ -147,7 +157,7 @@ For detailed organization of data, permissions, and audit records, see [Check De
 
 ## When things do not go as expected
 
-- **"Uninstall" is not displayed:** Check the target organization and installation method. Only organization administrators (ADMIN) or users with the `jai.studioapp.install` permission can uninstall; permission to use the App or App administrator rights alone are not enough.
+- **"Uninstall" is not displayed:** Check the target organization and installation method. For an App installed from the Marketplace, only organization administrators (ADMIN) or users with the `jai.studioapp.install` permission can uninstall; App administrator rights alone are not enough. For an App installed by self-install, you need permission to update the installed App's Project or the developer's Project. If you have permission only for the developer's Project, the button appears under "App publishing" in that Project, not in the installed App.
 - **You are told to contact JAPAN AI:** Follow the guidance and contact JAPAN AI. Do not substitute another deletion feature.
 - **The App cannot be used but is shown as incomplete:** Check disabled use and completed deletion separately.
 - **It does not complete even after retrying:** Tell Support the target, displayed guidance, whether it was accepted, and checks already performed.

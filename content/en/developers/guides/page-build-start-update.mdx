@@ -47,7 +47,9 @@ This operation does not create a new Page. Registering a ZIP from "Upload New Ve
 4. After completion, open the `Ver.` label on the Page card and "Version History." Check that a new history entry was added and the intended version is "Applied."
 5. Open the Page, wait for the build to complete, and check the initial display, representative operations decided in advance, and their results.
 
-During an update, the Page is built again from the source in the new ZIP, and prior files not included in the new ZIP do not remain. Include the complete required source in the ZIP every time.
+During an update, the Page is built again from the source in the new ZIP, and prior files not included in the new ZIP do not remain. Include the complete required source in the ZIP every time. The exception is files whose names start with `.env`, such as `.env` and `.env.production`: the previous ones are kept even if the new ZIP does not include them.
+
+> **Leaving `.env` out of the ZIP does not remove environment variables that are already registered.** To change a value, include a file with the same name in the ZIP to replace it. The whole file is replaced, so write every key you want to keep. To remove everything, include an empty file with the same name.
 
 > When updating with the CLI, always specify `--page-id` in update scripts. If you deploy a build-output folder such as `./dist`, `.jai-studio/page.json`, which stores the Page ID, is deleted on rebuild, and without `--page-id` **a new Page is silently created**. For details, see [Preview and Deploy a Page Locally](/en/developers/guides/local-preview-and-deploy-page).
 

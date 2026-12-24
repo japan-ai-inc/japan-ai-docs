@@ -61,8 +61,8 @@ Record the failed feature, action type (read, create, update, or run), target id
 | 429 or a response asking you to wait | A usage-control or concurrency-control limit was reached. | Check response guidance such as `retryAfterSeconds`, and reduce parallelism and resend frequency. The CLI's normal output removes `retryAfterSeconds`. Do not implement a fixed wait period or consecutive retries. | [Common API/SDK errors, timeouts, and limits](/en/developers/guides/api-sdk-errors-timeouts-limits) |
 | A 5xx, network error, or no `statusCode` | A service, dependency, communication, response parsing, client cancellation (abort), interrupted stream reading, or SDK timeout may be involved. The error may not be an `SdkApiError`. | Record `cause`, start and end times, and execution environment. Do not treat the absence of `statusCode` as evidence that nothing ran; check the target state before deciding on a limited retry or inquiry. | [Common API/SDK errors, timeouts, and limits](/en/developers/guides/api-sdk-errors-timeouts-limits) |
 | `Request timed out` or the result is unknown after an action | A client-side deadline was reached. Server-side processing may have started or completed. | Check `timeoutMs`, whether cancellation occurred, and target resources or run results. The client-wide `timeoutMs` does not apply to agents, pages, or `runAndWait`. Do not send the same create, update, or run request until you can confirm it will not duplicate processing; do not use the same retry policy as for reads. | [Common API/SDK errors, timeouts, and limits](/en/developers/guides/api-sdk-errors-timeouts-limits) |
-| The CLI ends with exit code 1 or CI fails | CLI configuration, endpoint, key, command arguments, or API response failed. | Save a safe summary of standard error and the exit code. Use `config show` to check the profile name, endpoint, and masked key; use `--debug` only in a temporary environment that will not be shared. The normal output removes `requestId` and `runId`; use `--debug` to see them when needed. | [CLI configuration and profiles](/en/developers/cli/cli-config-and-profiles) |
-| `workflows run-and-wait` times out and exits with code 1 | Only the CLI's wait expired; the Workflow run continues. The server returns 408 with a `runId`, but the CLI's normal output removes the `runId`. | Rerunning the same command causes a **duplicate run**. Use `--debug` to get the `runId`, then get the state and output with `workflows status`. | [CLI: Workflows](/en/developers/cli/cli-workflows) |
+| The CLI ends with exit code 1 or CI fails | CLI configuration, endpoint, key, command arguments, or API response failed. | Save a safe summary of standard error and the exit code. Use `config show` to check the profile name, endpoint, and masked key; use `--debug` only in a temporary environment that will not be shared. The normal output removes `requestId` and `runId`. Repeat a command with `--debug` to see them only if it reads data. Repeating a create, update, or run command may process it twice. | [CLI configuration and profiles](/en/developers/cli/cli-config-and-profiles) |
+| `workflows run-and-wait` times out and exits with code 1 | Only the CLI's wait expired; the Workflow run continues. The server returns 408 with a `runId`, but the CLI's normal output removes the `runId`. | Rerunning the same command causes a **duplicate run**, also when you add `--debug`. If you ran it with `--debug` from the start, use the `runId` in that error output to get the state and output with `workflows status`. If you did not, check Studio's run history. | [CLI: Workflows](/en/developers/cli/cli-workflows) |
 | `pages deploy` created a new Page instead of updating | A build output folder such as `./dist` was deployed without `--page-id`, and `.jai-studio/page.json`, which stored the Page ID, was erased by a rebuild. | Always specify `--page-id` in update scripts. | [Preview a Page locally and deploy it](/en/developers/guides/local-preview-and-deploy-page) |
 
 ## Fix the execution mode and endpoint first
@@ -88,13 +88,12 @@ const studio = createClient({
 
 ## Separate HTTP responses, timeouts, and retries
 
-Module-specific SDK errors inherit from `SdkApiError`. When an HTTP response exists, classify `statusCode`, the response body (including `requestId`), and a cause exception only to the extent they can be handled safely. The following arrive in forms other than `SdkApiError`, so handle them separately:
+Module-specific SDK errors inherit from `SdkApiError`. When an HTTP response exists, classify `statusCode`, the response body (including `requestId`), and a cause exception only to the extent they can be handled safely. The type of the following failures varies, so do not decide the cause only by whether it is an `SdkApiError`:
 
-- Network errors
-- Cancellation (abort) by `AbortSignal`; detect it with `signal.aborted`
-- Interrupted stream reading
-- Plain `Error` thrown by `platform.*`
-- The `{code}` object returned by `openTask` (a return value, not an exception)
+- Network errors and cancellation (abort) by `AbortSignal`. Usually an `SdkApiError` without `statusCode`, with the original exception in `cause`. When running Agents in a Page browser and with `platform.chat()`, an exception other than `SdkApiError`. Detect an abort with `signal.aborted`.
+- Interrupted stream reading: an exception other than `SdkApiError`
+- A plain `Error`, for example when a `platform` method is not available
+- Rejections from `platform.openTask()` and `platform.openAppSettings()`: an object in the form `{ code, message }`, not an `Error`
 
 The usual SDK default timeout is 30 seconds. The client-wide `timeoutMs` does not apply to agents, pages, or `runAndWait` (specify the `runAndWait` timeout in the second argument). Direct-mode streams are not subject to the timeout after response headers are received, so limit the overall time with `AbortSignal`.
 

@@ -31,7 +31,7 @@ SDK **0.11.0**は、モジュールごとに専用のエラー型を返します
 | 呼出し前の設定・入力 | 初期化例外、入力検証エラー | `baseUrl`、実行モード、必須値、対象IDを修正してから再試行します。 |
 | HTTP応答による拒否 | `statusCode`、`responseBody` | 認証、権限、入力、対象の存在、競合、利用制御を分けて確認します。 |
 | 通信・タイムアウト | `statusCode`がないエラー、`cause`、中止状態 | サーバー側で処理済みか不明な可能性を考慮し、即時の自動再送を避けます。 |
-| ストリーム内の失敗 | ストリームの`error`イベント | 既に受け取った断片を完了結果として確定せず、イベント内容を表示・記録します。 |
+| ストリーム内の失敗 | ストリームの`error`イベント。Pageのブラウザでは、`raw`に`error`を持つ`delta`の場合もあります。 | 既に受け取った断片を完了結果として確定せず、イベント内容を表示・記録します。判定方法は[SDK Agents：実行・ストリーム](/developers/guides/sdk-agents-invoke-and-stream)を参照します。 |
 
 `SdkApiError`には、`message`、`statusCode`、`responseBody`、`cause`が入ります。`responseBody`は無加工で表示・保存しません。SDK 0.11.0のCLIは、APIが意図して返す`code`とオブジェクト型の`params`をメッセージとともに表示しますが、`--debug`なしではその他の生の応答本文を伏せます。`code`と必要最小限の`params`は分類に使い、値に個人情報・Secret・認証情報がないことを確認してから記録します。
 
@@ -67,17 +67,18 @@ try {
 
 `ObjectsApiError`、`StorageApiError`、`WorkflowsApiError`、`PagesApiError`も共通型を継承します。`TurnCandidatesApiError`は`AgentsApiError`を継承します。まず共通処理を置き、必要な箇所だけ専用型を判定します。
 
-次の失敗は`SdkApiError`ではありません。`else`の分岐で必ず処理します。
+HTTP応答がない失敗は、呼び出し方によって例外の型が変わります。`SdkApiError`かどうかで原因を判断せず、`else`の分岐も含めて必ず処理します。
 
 | 失敗 | 受け取り方 |
 |---|---|
-| ネットワークエラー | `SdkApiError`以外の例外 |
-| 中断（`AbortSignal`による abort） | `SdkApiError`以外の例外。`signal.aborted`で判定します。 |
+| ネットワークエラー、中断（`AbortSignal`による abort） | 通常は、`statusCode`のないモジュール固有のエラー（`SdkApiError`）です。元の例外は`cause`に入ります。Pageのブラウザで使う`agents.invoke()`・`agents.invokeStream()`・`agents.compare()`と`platform.chat()`では、`TypeError`や`AbortError`がそのまま届きます。中断かどうかは`signal.aborted`で判定します。 |
+| SDKのタイムアウト | `statusCode`のないモジュール固有のエラー（`SdkApiError`） |
 | ストリームの読取り中の切断 | `SdkApiError`以外の例外 |
-| `platform`のメソッドの失敗 | 通常の`Error` |
-| `platform.openTask()`の失敗 | 例外ではなく、`code`を持つオブジェクトが返ります。 |
+| `platform.chat()`のHTTPエラー | `statusCode`を持つ`PlatformApiError`（`SdkApiError`を継承） |
+| `platform.openTask()`、`platform.openAppSettings()`の失敗 | `code`と`message`を持つオブジェクトでrejectされます。`Error`ではないため、`instanceof Error`は`false`です。`try/catch`で受け取り、`code`で判定します。 |
+| その他の`platform`のメソッドの失敗、Page実行環境にメソッドがない場合 | 通常の`Error` |
 
-> HTTPの非成功応答はモジュール固有のエラーになります。上の失敗には`statusCode`がありません。これは成功や未実行の証拠ではありません。
+> HTTPの非成功応答は、`statusCode`を持つモジュール固有のエラーになります。`statusCode`がないことは、成功や未実行の証拠ではありません。
 
 ## 3. HTTPステータスごとの判断を分ける
 
@@ -90,7 +91,7 @@ APIでは、入力不備、認証・権限不足、対象不在、競合、利�
 | 403 | 無効なキー（`Invalid API key`）、期限切れのキー（`API key has expired`）、スコープ・操作権限の不足 | メッセージを確認し、キーの値・有効期限・失効、対象Project、必要スコープ、権限を確認します。 |
 | 404 | 対象がない、または参照できない | ID、Project、環境、共有範囲を確認します。 |
 | 409 | 状態の競合または並行操作 | 現在の状態を再取得します。 |
-| 408、タイムアウト | 開始・完了の状態が不明 | 実行結果や作成済みリソースを確認します。 |
+| 408、タイムアウト、`runId`を含む503 | 開始・完了の状態が不明 | 実行結果や作成済みリソースを確認します。 |
 | 429 | 利用制御または同時実行制御 | 応答の待機案内に従います。 |
 | 500台 | サービス側または依存先の失敗 | 識別情報を記録して確認します。 |
 

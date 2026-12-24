@@ -45,7 +45,7 @@ JSON応答には原則`success`と`requestId`が含まれ、エラー応答に�
 | `orderBy` | query | いいえ | `updatedAt` | `name`、`size`、`createdAt`、`updatedAt`です。 |
 | `orderDirection` | query | いいえ | `desc` | `asc`または`desc`です。 |
 
-応答は`files`（ID、名前、パス、サイズ、MIMEタイプ、日時）、`folders`（ID、名前、パス）、このページの`totalCount`、`nextCursor`です。`nextCursor`が`null`でなければ、その値を次の要求へ渡します。
+応答は`files`（ID、名前、パス、サイズ、MIMEタイプ、日時）、`folders`（ID、名前、パス）、このページの`totalCount`、`nextCursor`です。`nextCursor`が`null`でなければ、その値を次の要求へ渡します。`path`、`recursive`、`orderBy`、`orderDirection`も同じ値で渡します。省略すると既定値に戻り、別のフォルダの一覧が返ります。
 
 ## 2. ファイルをアップロードする
 

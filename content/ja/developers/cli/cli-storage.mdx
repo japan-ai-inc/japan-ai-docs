@@ -59,10 +59,10 @@ jai-studio storage list [--path <path>] [--recursive] [--cursor <cursor>] [--lim
 jai-studio storage list --path /reports --recursive --limit 50 --order-by updatedAt --order-direction desc --pretty
 ```
 
-応答の`nextCursor`がnull以外なら、その値を次の`--cursor`へ渡します。
+応答の`nextCursor`がnull以外なら、その値を次の`--cursor`へ渡します。`--path`、`--recursive`、並び順も同じ値で指定します。省略すると既定値に戻り、別のフォルダの一覧が返ります。
 
 ```text
-jai-studio storage list --cursor '<nextCursor>'
+jai-studio storage list --path /reports --recursive --limit 50 --order-by updatedAt --order-direction desc --cursor '<nextCursor>'
 ```
 
 ## 2. ファイルのメタデータと署名付きURLを取得する

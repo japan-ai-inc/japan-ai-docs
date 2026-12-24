@@ -92,13 +92,16 @@ if (!context) {
   showUnavailableMessage();
 } else {
   showCurrentUser(context.userName);
-  const result = await studio.platform.openTask(
-    [{ orderId: "42" }],
-    "Please review this order"
-  );
-  // On failure, an object with code is returned instead of an exception.
-  if ("code" in result) showTaskError(result.code);
-  else console.log(result.roomId);
+  try {
+    const { roomId } = await studio.platform.openTask(
+      [{ orderId: "42" }],
+      "Please review this order"
+    );
+    console.log(roomId);
+  } catch (error) {
+    // Rejects with { code, message }, not an Error.
+    showTaskError((error as { code?: string }).code);
+  }
 }
 ```
 
@@ -114,7 +117,7 @@ In SDK 0.7.0 or later, you can use `platform.openAppSettings(tab?)` to open the 
 await studio.platform.openAppSettings("connectors");
 ```
 
-The call fails outside the Page of an installed App. Even if `isAvailable()` is `true`, check that you use SDK 0.7.0 or later and that the Page belongs to an installed App. Failures of `platform` methods are thrown as ordinary `Error` objects, not `SdkApiError`.
+The call fails outside the Page of an installed App. Even if `isAvailable()` is `true`, check that you use SDK 0.7.0 or later and that the Page belongs to an installed App. When `openTask()` or `openAppSettings()` fails, it rejects with an object in the form `{ code, message }`, so `instanceof Error` is `false`. If the Page runtime does not have these methods, you get an ordinary `Error`. Catch both with `try/catch`.
 
 ## Common misconceptions
 
